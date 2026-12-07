@@ -111,6 +111,32 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
           "Draw users, frontend, API, database and third-party services as boxes.",
           "Draw every arrow where data moves, and mark which arrows cross a trust boundary."
         ]
+      },
+      {
+        id: "f1_t9",
+        title: "Start the internal path: become your team's security champion",
+        hours: 2,
+        tag: "Career",
+        summary: "An internal move is often the cheapest switch into security. Start it now so you build real security experience while you study, not after.",
+        actionSteps: [
+          "Ask your manager whether there is a security-champion programme, and say security is the direction you want to grow in.",
+          "Find the application security team and offer to help with code reviews or testing.",
+          "Volunteer for security-related tickets on your own team, and keep a running list of what you did for your resume."
+        ]
+      },
+      {
+        id: "f1_t10",
+        title: "Join a local OWASP chapter and go to your first meetup",
+        hours: 2,
+        tag: "Visibility",
+        summary: "Most security jobs in Canada move through people. Start meeting them in month one, not week 26.",
+        actionSteps: [
+          "Join the OWASP Toronto or Hamilton chapter, and note the next BSides Toronto date.",
+          "Aim for one meetup a month through the whole plan.",
+          "Ask people in AppSec roles what their first security job was and how they got it."
+        ],
+        resourceLabel: "OWASP Chapters",
+        resourceUrl: "https://owasp.org/chapters/"
       }
     ]
   },
@@ -320,6 +346,21 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
         ]
       },
       {
+        id: "f3_t11",
+        title: "Docker & container security basics",
+        hours: 6,
+        tag: "DevSecOps",
+        summary: "AppSec and DevSecOps interviews assume you can build, scan and harden a container image.",
+        actionSteps: [
+          "Containerise one of your own apps with a multi-stage Dockerfile, a non-root user and a minimal base image.",
+          "Scan the image with Trivy or Docker Scout and fix the high-severity findings.",
+          "Add the image scan to GitHub Actions so it fails the build on critical issues.",
+          "Read the OWASP Docker Security Cheat Sheet and note which rules your image breaks."
+        ],
+        resourceLabel: "OWASP Docker Security Cheat Sheet",
+        resourceUrl: "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html"
+      },
+      {
         id: "f3_t10",
         title: "Decide whether to take CompTIA Security+",
         hours: 0.5,
@@ -336,7 +377,7 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
     weekLabel: "Week 19",
     phase: "Phase 4 · AI & Agentic Threat Models",
     title: "AI & Agentic Threat Models + Core Web/API AppSec",
-    goal: "Master the exact vulnerability vocabulary and code-level auth failures behind 2026 AI breaches.",
+    goal: "Master the exact vulnerability vocabulary and code-level auth failures behind 2026 AI breaches. Realistic pace: budget 2–3 weeks for this block at 7–8 hours a week; falling behind here is expected, not failure.",
     tasks: [
       {
         id: "w1_t1",
@@ -417,7 +458,7 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
     weekLabel: "Week 20",
     phase: "Phase 4 · Cloud & Identity Defense",
     title: "AWS Cloud Security, Non-Human Identity (NHI) & Bedrock Guardrails",
-    goal: "Eliminate the #1 root cause of modern cloud & AI breaches: over-privileged IAM roles, leaked tokens, and exposed pre-prod systems.",
+    goal: "Eliminate the #1 root cause of modern cloud & AI breaches: over-privileged IAM roles, leaked tokens, and exposed pre-prod systems. Realistic pace: budget 2–3 weeks for this block at 7–8 hours a week; falling behind here is expected, not failure.",
     tasks: [
       {
         id: "w2_t1",
@@ -494,7 +535,7 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
     weekLabel: "Week 21",
     phase: "Phase 4 · Offensive Testing & Automation",
     title: "Automated AI Red Teaming, Evals & CI/CD Security Gates",
-    goal: "Become hands-on fluent in Promptfoo (JS/TS), PyRIT/garak (Python), and Semgrep in GitHub Actions.",
+    goal: "Become hands-on fluent in Promptfoo (JS/TS), PyRIT/garak (Python), and Semgrep in GitHub Actions. Realistic pace: budget 2–3 weeks for this block at 7–8 hours a week; falling behind here is expected, not failure.",
     tasks: [
       {
         id: "w3_t1",
@@ -573,7 +614,7 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
     weekLabel: "Week 22",
     phase: "Phase 5 · Flagship Portfolio Build",
     title: "AgentGuard Part 1 — Threat Model, FastAPI Policy Proxy & MCP Firewall",
-    goal: "Architect and build the deterministic security boundary that makes your GitHub portfolio look like a Staff Security Engineer wrote it.",
+    goal: "Architect and build the deterministic security boundary that makes your GitHub portfolio look like a Staff Security Engineer wrote it. Realistic pace: budget 2–3 weeks for this block at 7–8 hours a week; falling behind here is expected, not failure.",
     tasks: [
       {
         id: "w4_t1",
@@ -645,7 +686,7 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
     weekLabel: "Week 23",
     phase: "Phase 5 · Cloud Deployment & Security UI",
     title: "AgentGuard Part 2 — AWS Forensic Telemetry, Next.js Console & Proof",
-    goal: "Deploy a live demo on AWS + Vercel with immutable forensic traces, a 1-click Kill Switch, and measurable red-team benchmarks.",
+    goal: "Deploy a live demo on AWS + Vercel with immutable forensic traces, a 1-click Kill Switch, and measurable red-team benchmarks. Realistic pace: budget 2–3 weeks for this block at 7–8 hours a week; falling behind here is expected, not failure.",
     tasks: [
       {
         id: "w5_t1",
@@ -717,7 +758,7 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
     weekLabel: "Weeks 24–26",
     phase: "Phase 6 · Interviews & Job Launch",
     title: "Resume Reframing, Timed System-Design Drills & Targeted Outreach",
-    goal: "Position your 44-year-old Senior SWE + LLM maturity as a direct Senior AI Security hire and launch targeted applications across Canada & Remote US.",
+    goal: "Lead with Application Security and Product Security roles, where senior engineers who know security are in demand, and use your AI-security work as the edge that sets you apart. Apply to Senior AI Security roles as stretch targets.",
     tasks: [
       {
         id: "w6_t1",
@@ -759,13 +800,14 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
       },
       {
         id: "w6_t4",
-        title: "Apply to 15 Targeted Senior AI Security / Agentic Defense Roles",
+        title: "Apply to 15 Application Security / Product Security Roles (AI Security as Your Edge)",
         hours: 3,
         tag: "Job Search",
         summary:
-          "Skip generic 'Junior SOC Analyst' listings. Target Senior AI Security Engineer, Product Security (AI), and Security Software Engineer openings.",
+          "Skip generic 'Junior SOC Analyst' listings. Your main targets are Application Security Engineer, Product Security Engineer, DevSecOps Engineer and Security Software Engineer, ideally at teams shipping AI features.",
         actionSteps: [
-          "Use the Job Tracker tab to track 15 applications across Canadian banks/fintechs, Canadian tech hubs, and Remote US startups.",
+          "Use the Job Tracker tab to track 15 applications across Canadian banks/fintechs, telecoms, Canadian tech hubs, and Remote US companies.",
+          "In each application, lead with your AppSec work and point to AgentGuard as proof you can also secure AI systems.",
           "Send a short, direct note to hiring managers/security leads linking your AgentGuard Threat Model & 3-min demo."
         ]
       },
@@ -783,13 +825,13 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
       },
       {
         id: "f6_t1",
-        title: "Also apply to AppSec and security-champion roles, and ask about internal moves",
+        title: "Add 5 Senior AI Security roles as stretch targets, and follow up on your internal move",
         hours: 2,
         tag: "Job Search",
-        summary: "Phases 1–3 qualify you for AppSec roles now, while the AI-security market matures. An internal move is often the cheapest switch.",
+        summary: "Senior AI Security roles are few and usually want proven security experience, so treat them as stretch goals. Your internal champion work from Phase 1 is now your strongest lead.",
         actionSteps: [
-          "Ask your current employer whether there is a security team or security-champion programme.",
-          "Add 5 AppSec or product-security roles to the Jobs tab alongside AI security roles."
+          "Add 5 Senior AI Security or Agentic Defense roles to the Jobs tab alongside your AppSec applications.",
+          "Ask the security team you have been helping since Phase 1 about openings or a transfer."
         ]
       },
       {
@@ -816,12 +858,12 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
       },
       {
         id: "f6_t4",
-        title: "Go to one BSides or OWASP chapter meetup",
+        title: "Use your OWASP and BSides contacts for your job search",
         hours: 2,
         tag: "Visibility",
-        summary: "Toronto, Ottawa and Vancouver all run them. Most security jobs in Canada move through people.",
+        summary: "You have been going to meetups since Phase 1. Now turn those contacts into referrals.",
         actionSteps: [
-          "Find the next local BSides or OWASP chapter event.",
+          "Tell the people you have met that you are applying, and ask who is hiring.",
           "Bring your public write-up and be ready to talk through one bug you fixed."
         ]
       }

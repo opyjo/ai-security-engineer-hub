@@ -20,7 +20,7 @@ export function JobsTab({ hub }: { hub: HubHook }) {
   const { state, addApplication, updateApplicationStatus, deleteApplication } = hub;
 
   const [company, setCompany] = useState("");
-  const [role, setRole] = useState("Senior AI Security Engineer");
+  const [role, setRole] = useState("Application Security Engineer");
   const [location, setLocation] = useState("Remote Canada / Toronto");
   const [compRange, setCompRange] = useState("$160k – $220k CAD");
   const [url, setUrl] = useState("");
