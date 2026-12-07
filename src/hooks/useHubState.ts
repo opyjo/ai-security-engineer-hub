@@ -36,7 +36,7 @@ function createDefaultState(): HubState {
         updatedAt: "2026-12-07"
       }
     ],
-    weeklyHours: 12,
+    weeklyHours: 8,
     theme: "light"
   };
 }

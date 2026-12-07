@@ -10,7 +10,7 @@ type HubHook = ReturnType<typeof useHubState>;
 export function RoadmapTab({ hub }: { hub: HubHook }) {
   const { state, toggleTask } = hub;
   const [hideCompleted, setHideCompleted] = useState(false);
-  const [expandedTaskId, setExpandedTaskId] = useState<string | null>("w1_t1");
+  const [expandedTaskId, setExpandedTaskId] = useState<string | null>("f1_t1");
   const [selectedWeek, setSelectedWeek] = useState<string>("all");
 
   const weeksToShow =
@@ -24,7 +24,7 @@ export function RoadmapTab({ hub }: { hub: HubHook }) {
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">6-Week Job-Ready Curriculum (30 Deliverables)</h2>
+            <h2 className="text-lg font-semibold">26-Week Roadmap: AppSec Foundations to AI Security</h2>
             <p className="text-xs text-[var(--fg-muted)] mt-0.5">
               Click any task to expand its step-by-step study brief and direct learning link. Progress saves locally.
             </p>
@@ -51,7 +51,7 @@ export function RoadmapTab({ hub }: { hub: HubHook }) {
                 : "bg-[var(--surface-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]"
             }`}
           >
-            All 6 Weeks
+            All 26 Weeks
           </button>
           {ROADMAP_WEEKS.map((w) => {
             const done = w.tasks.filter((t) => state.tasks[t.id]).length;

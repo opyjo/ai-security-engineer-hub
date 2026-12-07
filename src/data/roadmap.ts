@@ -2,9 +2,339 @@ import type { RoadmapWeek } from "@/types/hub";
 
 export const ROADMAP_WEEKS: RoadmapWeek[] = [
   {
+    id: "f1",
+    weekLabel: "Weeks 1–6",
+    phase: "Phase 1 · Web Security Foundations",
+    title: "PortSwigger Server-Side Path, Tooling & Your App Inventory",
+    goal: "Finish the one beginner (Apprentice) path on PortSwigger at 5–7 hours a week, and list every app you run so you know what to protect first.",
+    tasks: [
+      {
+        id: "f1_t1",
+        title: "Create a free PortSwigger Academy account & install Burp Suite Community",
+        hours: 1,
+        tag: "Setup",
+        summary: "Everything in Phases 1–3 is free. Burp Community is the standard web-testing tool the later labs assume.",
+        actionSteps: [
+          "Create a free account at the Web Security Academy so lab progress is saved.",
+          "Install Burp Suite Community Edition and proxy one of your own local apps through it.",
+          "Skim the Learning Paths page: only the green Apprentice path is beginner level. Treat the rest as a menu, not a to-do list."
+        ],
+        resourceLabel: "Burp Suite Community",
+        resourceUrl: "https://portswigger.net/burp/communitydownload"
+      },
+      {
+        id: "f1_t2",
+        title: "Server-Side Vulnerabilities path: Path Traversal & Access Control (15 steps)",
+        hours: 8,
+        tag: "Hands-On Lab",
+        summary: "Access control is the most important topic in this path for anyone running apps with accounts, especially linked family or parent–child accounts.",
+        actionSteps: [
+          "Do the 3 path traversal steps first for a quick win.",
+          "Work through all 12 access control steps.",
+          "After each lab, ask: could I change an ID or a role in my own apps and see someone else’s data?"
+        ],
+        resourceLabel: "Server-Side Vulnerabilities Path",
+        resourceUrl: "https://portswigger.net/web-security/learning-paths/server-side-vulnerabilities-apprentice"
+      },
+      {
+        id: "f1_t3",
+        title: "Server-Side path: Authentication (10 steps)",
+        hours: 5,
+        tag: "Hands-On Lab",
+        summary: "Logins, password reset and brute force: the biggest real-world risk for any app with accounts.",
+        actionSteps: [
+          "Complete the 10 authentication steps.",
+          "Note which login and reset flows in your own apps lack rate limits."
+        ],
+        resourceLabel: "Server-Side Vulnerabilities Path",
+        resourceUrl: "https://portswigger.net/web-security/learning-paths/server-side-vulnerabilities-apprentice"
+      },
+      {
+        id: "f1_t4",
+        title: "Server-Side path: SSRF, File Upload & OS Command Injection (20 steps)",
+        hours: 9,
+        tag: "Hands-On Lab",
+        summary: "Covers the bugs that turn one weak endpoint into full server access.",
+        actionSteps: [
+          "Complete SSRF (6), file upload (9) and OS command injection (5).",
+          "Flag any feature in your apps that fetches URLs, accepts uploads or runs user code."
+        ],
+        resourceLabel: "Server-Side Vulnerabilities Path",
+        resourceUrl: "https://portswigger.net/web-security/learning-paths/server-side-vulnerabilities-apprentice"
+      },
+      {
+        id: "f1_t5",
+        title: "Server-Side path: SQL Injection intro (7 steps)",
+        hours: 4,
+        tag: "Hands-On Lab",
+        summary: "Completes the Apprentice path (52 steps).",
+        actionSteps: [
+          "Complete the 7 SQL injection steps.",
+          "Check whether any of your apps build SQL strings by hand instead of using parameters."
+        ],
+        resourceLabel: "Server-Side Vulnerabilities Path",
+        resourceUrl: "https://portswigger.net/web-security/learning-paths/server-side-vulnerabilities-apprentice"
+      },
+      {
+        id: "f1_t6",
+        title: "TryHackMe Pre Security: only the rooms that fill gaps",
+        hours: 4,
+        tag: "Fundamentals",
+        summary: "Use TryHackMe as a reference for Linux and networking gaps, not as a second curriculum.",
+        actionSteps: [
+          "When a PortSwigger lab assumes networking or Linux knowledge you lack, do the matching room.",
+          "Stay on the free tier unless you hit a paywall you need."
+        ],
+        resourceLabel: "TryHackMe",
+        resourceUrl: "https://tryhackme.com"
+      },
+      {
+        id: "f1_t7",
+        title: "Inventory your own apps and rank them by what a breach would cost",
+        hours: 2,
+        tag: "Threat Modeling",
+        summary: "Most indie developers run several apps on one stack. Rank them so the riskiest get attention first.",
+        actionSteps: [
+          "List every app you run and mark which are live.",
+          "Rank: check first = children’s data, payments or very private writing; check next = accounts and AI; check last = static sites.",
+          "Shut down or lock away abandoned apps that still hold live API keys.",
+          "Keep the ranked list private: it is a map of where you are weakest."
+        ]
+      },
+      {
+        id: "f1_t8",
+        title: "Draw the architecture of your top-ranked app",
+        hours: 2,
+        tag: "Architecture",
+        summary: "The first step of any threat model is a picture of what you are defending.",
+        actionSteps: [
+          "Draw users, frontend, API, database and third-party services as boxes.",
+          "Draw every arrow where data moves, and mark which arrows cross a trust boundary."
+        ]
+      }
+    ]
+  },
+  {
+    id: "f2",
+    weekLabel: "Weeks 7–12",
+    phase: "Phase 2 · Core Web Bugs",
+    title: "Authentication, XSS, CSRF & Your First Threat Model",
+    goal: "Learn the bugs that hit apps with logins, then threat-model your own top-ranked app and write it up privately.",
+    tasks: [
+      {
+        id: "f2_t1",
+        title: "Authentication path: Apprentice labs plus a few Practitioner",
+        hours: 9,
+        tag: "Hands-On Lab",
+        summary: "Depth on logins, MFA and password reset after the Phase 1 intro.",
+        actionSteps: [
+          "Do every Apprentice lab.",
+          "Try 3–4 Practitioner labs. Skip Expert labs entirely for now.",
+          "The 45-minute rule: stuck longer than that? Read the solution, understand it, move on."
+        ],
+        resourceLabel: "PortSwigger Authentication",
+        resourceUrl: "https://portswigger.net/web-security/authentication"
+      },
+      {
+        id: "f2_t2",
+        title: "Cross-site scripting (XSS): Apprentice labs",
+        hours: 6,
+        tag: "Hands-On Lab",
+        summary: "One of the most common web bugs. Listed under All topics, not as a learning path.",
+        actionSteps: [
+          "Complete the Apprentice XSS labs.",
+          "Search your own code for dangerouslySetInnerHTML or unescaped rendering."
+        ],
+        resourceLabel: "PortSwigger XSS",
+        resourceUrl: "https://portswigger.net/web-security/cross-site-scripting"
+      },
+      {
+        id: "f2_t3",
+        title: "Cross-site request forgery (CSRF): Apprentice labs",
+        hours: 4,
+        tag: "Hands-On Lab",
+        summary: "Matters for any app with logged-in actions.",
+        actionSteps: [
+          "Complete the Apprentice CSRF labs.",
+          "Check how your apps protect state-changing requests (SameSite cookies, tokens)."
+        ],
+        resourceLabel: "PortSwigger CSRF",
+        resourceUrl: "https://portswigger.net/web-security/csrf"
+      },
+      {
+        id: "f2_t4",
+        title: "OWASP Top 10: find one example of each in your own code",
+        hours: 4,
+        tag: "AppSec",
+        summary: "Turns a list you memorise into ten things you can explain in an interview.",
+        actionSteps: [
+          "Read each OWASP Top 10 category.",
+          "Write one concrete example or near-miss from your own code for each."
+        ],
+        resourceLabel: "OWASP Top 10",
+        resourceUrl: "https://owasp.org/www-project-top-ten/"
+      },
+      {
+        id: "f2_t5",
+        title: "Threat-model your top-ranked app with STRIDE",
+        hours: 6,
+        tag: "Threat Modeling",
+        summary: "Focus on login, password reset and who can see whose data, especially linked family or parent–child accounts.",
+        actionSteps: [
+          "Walk each box and arrow of your architecture drawing through STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege.",
+          "For each threat, decide: fix, add a safeguard, or accept the risk on purpose.",
+          "Test only on a local or staging copy, never the live site."
+        ]
+      },
+      {
+        id: "f2_t6",
+        title: "Write private write-up #1",
+        hours: 3,
+        tag: "Portfolio",
+        summary: "Keep it private until every issue in it is fixed.",
+        actionSteps: [
+          "For each threat: severity, how it could be exploited, and the fix.",
+          "Record what you are deliberately accepting, and why."
+        ]
+      }
+    ]
+  },
+  {
+    id: "f3",
+    weekLabel: "Weeks 13–18",
+    phase: "Phase 3 · APIs, Data & Your Own Apps",
+    title: "API Testing, SQLi & a Shared-Stack Audit Across Your Apps",
+    goal: "Run one checklist across every app you own. Apps on a shared stack (Next.js with Supabase or Firebase, Stripe, LLM APIs) share bugs, so one fix pattern covers many.",
+    tasks: [
+      {
+        id: "f3_t1",
+        title: "API testing path",
+        hours: 6,
+        tag: "Hands-On Lab",
+        summary: "Modern apps are mostly APIs, and this is where IDOR-type bugs live.",
+        actionSteps: [
+          "Complete the API testing learning path.",
+          "List every API route and Server Action in your top-ranked app."
+        ],
+        resourceLabel: "PortSwigger API Testing",
+        resourceUrl: "https://portswigger.net/web-security/api-testing"
+      },
+      {
+        id: "f3_t2",
+        title: "SQL injection path",
+        hours: 6,
+        tag: "Hands-On Lab",
+        summary: "Depth after the Phase 1 intro.",
+        actionSteps: [
+          "Complete the SQL injection path.",
+          "Skim the parts specific to databases you do not use."
+        ],
+        resourceLabel: "PortSwigger SQL Injection",
+        resourceUrl: "https://portswigger.net/web-security/sql-injection"
+      },
+      {
+        id: "f3_t3",
+        title: "IDOR check: change the IDs on every route of your check-first apps",
+        hours: 4,
+        tag: "JS / Next.js",
+        summary: "The most common serious bug in apps with accounts.",
+        actionSteps: [
+          "On a local or staging copy, change every ID in URLs and request bodies.",
+          "Confirm ownership is enforced on the server or database, never only hidden in the UI."
+        ]
+      },
+      {
+        id: "f3_t4",
+        title: "Supabase apps: row-level security on every table; service-role key never in the browser",
+        hours: 4,
+        tag: "Supabase",
+        summary: "A table without RLS is readable by anyone holding your public anon key.",
+        actionSteps: [
+          "Confirm RLS is enabled on every table, with explicit policies.",
+          "Search for secrets in any NEXT_PUBLIC_ variable or client bundle.",
+          "Review storage bucket policies."
+        ],
+        resourceLabel: "Supabase RLS Guide",
+        resourceUrl: "https://supabase.com/docs/guides/database/postgres/row-level-security"
+      },
+      {
+        id: "f3_t5",
+        title: "Firebase apps: Firestore and Storage rules are not left open",
+        hours: 2,
+        tag: "Firebase",
+        summary: "Test-mode rules left in production are a classic breach cause.",
+        actionSteps: [
+          "Search firestore.rules and storage.rules for “if true” or expired test-mode dates.",
+          "Require request.auth and match document ownership in every rule."
+        ],
+        resourceLabel: "Firebase Security Rules",
+        resourceUrl: "https://firebase.google.com/docs/rules"
+      },
+      {
+        id: "f3_t6",
+        title: "Stripe apps: webhook signatures verified, prices set on the server",
+        hours: 3,
+        tag: "Payments",
+        summary: "A client should never be able to choose what it pays.",
+        actionSteps: [
+          "Verify every webhook with the signing secret.",
+          "Look up prices server-side from IDs; never trust an amount sent by the browser.",
+          "Keep the secret key server-only."
+        ],
+        resourceLabel: "Stripe Webhooks",
+        resourceUrl: "https://docs.stripe.com/webhooks"
+      },
+      {
+        id: "f3_t7",
+        title: "AI features: keys server-side, per-user rate limits & a spend cap",
+        hours: 3,
+        tag: "LLM Security",
+        summary: "Stops someone running up your Anthropic or OpenAI bill through your app.",
+        actionSteps: [
+          "Confirm model API keys never reach the browser.",
+          "Add per-user rate limits and a provider-side spend cap.",
+          "Send the model only the personal data it needs."
+        ]
+      },
+      {
+        id: "f3_t8",
+        title: "Rate-limit auth flows, run npm audit, and commit every fix",
+        hours: 4,
+        tag: "AppSec",
+        summary: "Close out the audit with fixes you can point to.",
+        actionSteps: [
+          "Rate-limit signup, login and password reset in every app.",
+          "Run npm audit in each repo and update what is flagged.",
+          "Link each fix commit in your write-up."
+        ]
+      },
+      {
+        id: "f3_t9",
+        title: "Turn your shared-stack checklist into a reusable audit script or template",
+        hours: 3,
+        tag: "Portfolio",
+        summary: "Other indie developers use the same stack. This is the seed of a product or a consulting service.",
+        actionSteps: [
+          "Script the checks you repeated across apps (RLS, rules, exposed secrets, webhook verification).",
+          "Publish it as an open-source repo once it contains no details of your own apps."
+        ]
+      },
+      {
+        id: "f3_t10",
+        title: "Decide whether to take CompTIA Security+",
+        hours: 0.5,
+        tag: "Strategy",
+        summary: "Optional. It mainly helps get past HR filters at Canadian banks and enterprises.",
+        actionSteps: [
+          "Look at 10 target job posts: if most list Security+ or similar, schedule it; otherwise skip."
+        ]
+      }
+    ]
+  },
+  {
     id: "w1",
-    weekLabel: "Week 1",
-    phase: "Phase 1 · Threat Models & AppSec",
+    weekLabel: "Week 19",
+    phase: "Phase 4 · AI & Agentic Threat Models",
     title: "AI & Agentic Threat Models + Core Web/API AppSec",
     goal: "Master the exact vulnerability vocabulary and code-level auth failures behind 2026 AI breaches.",
     tasks: [
@@ -84,8 +414,8 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
   },
   {
     id: "w2",
-    weekLabel: "Week 2",
-    phase: "Phase 1 · Cloud & Identity Defense",
+    weekLabel: "Week 20",
+    phase: "Phase 4 · Cloud & Identity Defense",
     title: "AWS Cloud Security, Non-Human Identity (NHI) & Bedrock Guardrails",
     goal: "Eliminate the #1 root cause of modern cloud & AI breaches: over-privileged IAM roles, leaked tokens, and exposed pre-prod systems.",
     tasks: [
@@ -161,8 +491,8 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
   },
   {
     id: "w3",
-    weekLabel: "Week 3",
-    phase: "Phase 2 · Offensive Testing & Automation",
+    weekLabel: "Week 21",
+    phase: "Phase 4 · Offensive Testing & Automation",
     title: "Automated AI Red Teaming, Evals & CI/CD Security Gates",
     goal: "Become hands-on fluent in Promptfoo (JS/TS), PyRIT/garak (Python), and Semgrep in GitHub Actions.",
     tasks: [
@@ -240,8 +570,8 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
   },
   {
     id: "w4",
-    weekLabel: "Week 4",
-    phase: "Phase 3 · Flagship Portfolio Build",
+    weekLabel: "Week 22",
+    phase: "Phase 5 · Flagship Portfolio Build",
     title: "AgentGuard Part 1 — Threat Model, FastAPI Policy Proxy & MCP Firewall",
     goal: "Architect and build the deterministic security boundary that makes your GitHub portfolio look like a Staff Security Engineer wrote it.",
     tasks: [
@@ -312,8 +642,8 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
   },
   {
     id: "w5",
-    weekLabel: "Week 5",
-    phase: "Phase 3 · Cloud Deployment & Security UI",
+    weekLabel: "Week 23",
+    phase: "Phase 5 · Cloud Deployment & Security UI",
     title: "AgentGuard Part 2 — AWS Forensic Telemetry, Next.js Console & Proof",
     goal: "Deploy a live demo on AWS + Vercel with immutable forensic traces, a 1-click Kill Switch, and measurable red-team benchmarks.",
     tasks: [
@@ -384,8 +714,8 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
   },
   {
     id: "w6",
-    weekLabel: "Week 6",
-    phase: "Phase 4 · Interviews & Job Launch",
+    weekLabel: "Weeks 24–26",
+    phase: "Phase 6 · Interviews & Job Launch",
     title: "Resume Reframing, Timed System-Design Drills & Targeted Outreach",
     goal: "Position your 44-year-old Senior SWE + LLM maturity as a direct Senior AI Security hire and launch targeted applications across Canada & Remote US.",
     tasks: [
@@ -449,6 +779,50 @@ export const ROADMAP_WEEKS: RoadmapWeek[] = [
         actionSteps: [
           "If landing technical interviews right away: save your money and ask your new employer to sponsor CAISP or SANS SEC545.",
           "If Canadian bank/enterprise HR screens filter you out pre-interview: schedule AWS Certified Security – Specialty (SCS-C03, ~$300 USD)."
+        ]
+      },
+      {
+        id: "f6_t1",
+        title: "Also apply to AppSec and security-champion roles, and ask about internal moves",
+        hours: 2,
+        tag: "Job Search",
+        summary: "Phases 1–3 qualify you for AppSec roles now, while the AI-security market matures. An internal move is often the cheapest switch.",
+        actionSteps: [
+          "Ask your current employer whether there is a security team or security-champion programme.",
+          "Add 5 AppSec or product-security roles to the Jobs tab alongside AI security roles."
+        ]
+      },
+      {
+        id: "f6_t2",
+        title: "Offer one small security review to a founder on your stack",
+        hours: 3,
+        tag: "Consulting",
+        summary: "Founders on Next.js, Supabase or Firebase are the easiest first clients: you have already audited that stack across your own apps.",
+        actionSteps: [
+          "Offer a fixed-scope review using your audit script from Phase 3.",
+          "Ask for a written testimonial only if they are genuinely happy."
+        ]
+      },
+      {
+        id: "f6_t3",
+        title: "Get professional liability insurance before any paid review",
+        hours: 1,
+        tag: "Consulting",
+        summary: "Required before you touch a client’s systems for money.",
+        actionSteps: [
+          "Get quotes for professional (errors and omissions) liability cover.",
+          "Use a written scope and permission letter for every engagement."
+        ]
+      },
+      {
+        id: "f6_t4",
+        title: "Go to one BSides or OWASP chapter meetup",
+        hours: 2,
+        tag: "Visibility",
+        summary: "Toronto, Ottawa and Vancouver all run them. Most security jobs in Canada move through people.",
+        actionSteps: [
+          "Find the next local BSides or OWASP chapter event.",
+          "Bring your public write-up and be ready to talk through one bug you fixed."
         ]
       }
     ]

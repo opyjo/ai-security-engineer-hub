@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Senior AI Security Engineer Hub — Roadmap, Interactive Labs & Job Prep",
   description:
-    "A complete 6-week transition platform for experienced software engineers (Python, JavaScript/Next.js, AWS, LLMs) moving into Senior AI Security Engineering roles in Canada and North America.",
+    "A 26-week transition platform for experienced software engineers (Python, JavaScript/Next.js, AWS, LLMs) moving into Senior AI Security Engineering roles in Canada and North America.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
