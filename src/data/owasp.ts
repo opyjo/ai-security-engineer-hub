@@ -1,7 +1,23 @@
 // OWASP Top 10:2025 cheat sheet content.
 // Category names and order match https://top10.owasp.org/2025/
 
-export type ActorId = "user" | "attacker" | "browser" | "server" | "db" | "npm" | "logs" | "cloud" | "thirdparty";
+export type ActorId =
+  | "user"
+  | "attacker"
+  | "browser"
+  | "server"
+  | "db"
+  | "npm"
+  | "logs"
+  | "cloud"
+  | "thirdparty"
+  | "api"
+  | "llm"
+  | "tool"
+  | "vectordb"
+  | "internal"
+  | "victim"
+  | "doc";
 
 export interface Actor {
   id: ActorId;
@@ -39,11 +55,19 @@ export interface OwaspRisk {
   practice: OwaspLink[];
   interview: { q: string; a: string };
   quiz: { q: string; options: string[]; answer: number; why: string };
-  /** Where this risk shows up on the app map */
-  hotspot: "browser" | "server" | "db" | "packages" | "cloud" | "logs";
+  /** Where this risk shows up on the app map (an id from the page's hotspot list) */
+  hotspot: string;
 }
 
-const A = {
+export interface Hotspot {
+  id: string;
+  label: string;
+  detail: string;
+  /** Shown when no risk is mapped to this spot */
+  fallback?: string;
+}
+
+export const ACTORS = {
   user: { id: "user", label: "User" },
   attacker: { id: "attacker", label: "Attacker" },
   browser: { id: "browser", label: "Browser" },
@@ -52,8 +76,16 @@ const A = {
   npm: { id: "npm", label: "npm package" },
   logs: { id: "logs", label: "Logs & alerts" },
   cloud: { id: "cloud", label: "Cloud storage" },
-  thirdparty: { id: "thirdparty", label: "Third party" }
+  thirdparty: { id: "thirdparty", label: "Third party" },
+  api: { id: "api", label: "API" },
+  llm: { id: "llm", label: "LLM" },
+  tool: { id: "tool", label: "Tool / plugin" },
+  vectordb: { id: "vectordb", label: "Vector DB" },
+  internal: { id: "internal", label: "Internal service" },
+  victim: { id: "victim", label: "Victim" },
+  doc: { id: "doc", label: "Web page / doc" }
 } satisfies Record<ActorId, Actor>;
+const A = ACTORS;
 
 export const OWASP_RISKS: OwaspRisk[] = [
   {
@@ -824,8 +856,8 @@ catch (err) {
   }
 ];
 
-export const OWASP_HOTSPOTS: { id: OwaspRisk["hotspot"]; label: string; detail: string }[] = [
-  { id: "browser", label: "Browser", detail: "React UI, cookies, scripts" },
+export const OWASP_HOTSPOTS: Hotspot[] = [
+  { id: "browser", label: "Browser", detail: "React UI, cookies, scripts", fallback: "Mostly via A05 (XSS), A07 (cookies) and A08 (scripts)" },
   { id: "server", label: "Next.js server", detail: "API routes, server actions, auth" },
   { id: "db", label: "Database", detail: "Users, passwords, records" },
   { id: "packages", label: "Packages & CI", detail: "npm, GitHub Actions, Docker" },

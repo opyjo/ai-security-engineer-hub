@@ -16,6 +16,8 @@ interface Props {
   attackFlow: FlowStep[];
   fixedFlow: FlowStep[];
   title: string;
+  /** Labels for the two views; defaults to attack vs fix */
+  labels?: { first: string; second: string; firstHint?: string; secondHint?: string; cta?: string };
 }
 
 type Mode = "attack" | "fixed";
@@ -26,7 +28,16 @@ function toneColor(step: FlowStep | undefined, mode: Mode) {
   return mode === "attack" ? "var(--warning)" : "var(--accent)";
 }
 
-export function AttackDiagram({ actors, attackFlow, fixedFlow, title }: Props) {
+export function AttackDiagram({ actors, attackFlow, fixedFlow, title, labels }: Props) {
+  const L = {
+    first: "The attack",
+    second: "With the fix",
+    firstHint: "Watch how the attack works, one step at a time.",
+    secondHint: "Now watch the same attempt against the fixed app.",
+    cta: "Now see how the fix stops it",
+    ...labels
+  };
+  const labelSize = actors.length >= 4 ? 15 : 13;
   const [mode, setMode] = useState<Mode>("attack");
   const [step, setStep] = useState(0); // number of steps revealed
   const [playing, setPlaying] = useState(false);
@@ -72,7 +83,7 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title }: Props) {
               mode === "attack" ? "bg-[var(--danger)] text-white" : "text-[var(--fg-muted)]"
             }`}
           >
-            <ShieldAlert className="w-3.5 h-3.5" /> The attack
+            <ShieldAlert className="w-3.5 h-3.5" /> {L.first}
           </button>
           <button
             type="button"
@@ -83,7 +94,7 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title }: Props) {
               mode === "fixed" ? "bg-[var(--success)] text-white" : "text-[var(--fg-muted)]"
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" /> With the fix
+            <ShieldCheck className="w-3.5 h-3.5" /> {L.second}
           </button>
         </div>
         <span className="text-xs text-[var(--fg-muted)] tabular-nums">
@@ -132,7 +143,7 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title }: Props) {
                   fill={evil ? "var(--danger-soft)" : "var(--surface)"}
                   stroke={evil ? "var(--danger)" : "var(--border-strong)"}
                 />
-                <text x={x} y={8 + (HEAD_H - 8) / 2 + 5} textAnchor="middle" fontSize="13" fontWeight="600" fill={evil ? "var(--danger)" : "var(--fg)"}>
+                <text x={x} y={8 + (HEAD_H - 8) / 2 + 5} textAnchor="middle" fontSize={labelSize} fontWeight="600" fill={evil ? "var(--danger)" : "var(--fg)"}>
                   {a.label}
                 </text>
               </g>
@@ -215,7 +226,7 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title }: Props) {
             </>
           ) : (
             <span className="text-[var(--fg-muted)]">
-              {mode === "attack" ? "Watch how the attack works, one step at a time." : "Now watch the same attempt against the fixed app."}
+              {mode === "attack" ? L.firstHint : L.secondHint}
             </span>
           )}
         </div>
@@ -266,7 +277,7 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title }: Props) {
               onClick={() => switchMode("fixed")}
               className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--success)] text-[var(--success)] bg-[var(--success-soft)] cursor-pointer"
             >
-              <ShieldCheck className="w-4 h-4" /> Now see how the fix stops it
+              <ShieldCheck className="w-4 h-4" /> {L.cta}
             </button>
           </div>
         )}
