@@ -35,7 +35,7 @@ Host: shop.local
 Content-Type: application/json
 Cookie: session=guest
 
-{"email":"ade@test.local","password":"Spring2026!"}`;
+{"email":"ade@test.local","password":"<your-test-password>"}`;
 
 const ORDER_REQ = (id: string) => `GET /api/orders/${id} HTTP/2
 Host: shop.local
@@ -75,7 +75,7 @@ export const BURP_LESSONS: BurpLesson[] = [
       {
         tab: "Proxy",
         panel: { kind: "intercept", on: true, request: LOGIN_REQ },
-        highlight: `{"email":"ade@test.local","password":"Spring2026!"}`,
+        highlight: `{"email":"ade@test.local","password":"<your-test-password>"}`,
         caption: "Click Sign in. The request is caught. You can read everything: the method, the path, the cookies and the JSON body with the email and password.",
         tip: "Notice the password travels inside the request body. That's normal over HTTPS; it's why HTTPS matters."
       },
@@ -224,7 +224,7 @@ Host: shop.local
 Content-Type: application/json
 
 {"email":"test-user@test.local","password":"§guess§"}`,
-          payloads: ["password1", "123456", "Spring2026", "letmein", "qwerty", "…20 more"]
+          payloads: ["password1", "123456", "wrong-guess-3", "letmein", "qwerty", "…20 more"]
         },
         caption: "Choose the Sniper attack type, then in the Payloads panel paste a short list of wrong passwords. You're not trying to break in, just checking whether anything slows you down."
       },
@@ -237,7 +237,7 @@ Content-Type: application/json
           results: [
             { payload: "password1", status: 401, length: 64 },
             { payload: "123456", status: 401, length: 64 },
-            { payload: "Spring2026", status: 401, length: 64 },
+            { payload: "wrong-guess-3", status: 401, length: 64 },
             { payload: "letmein", status: 401, length: 64 },
             { payload: "qwerty", status: 401, length: 64 },
             { payload: "…", status: 401, length: 64, flag: true }
@@ -255,7 +255,7 @@ Content-Type: application/json
           results: [
             { payload: "password1", status: 401, length: 64 },
             { payload: "123456", status: 401, length: 64 },
-            { payload: "Spring2026", status: 401, length: 64 },
+            { payload: "wrong-guess-3", status: 401, length: 64 },
             { payload: "letmein", status: 401, length: 64 },
             { payload: "qwerty", status: 401, length: 64 },
             { payload: "…", status: 429, length: 31, flag: true }
