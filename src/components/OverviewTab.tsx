@@ -41,7 +41,7 @@ export function OverviewTab({ hub, onNavigate }: OverviewTabProps) {
               <span className="text-[var(--fg)] font-medium">
                 Python, JavaScript/React/Vue/Next.js, AWS, and LLMs
               </span>
-              . Complete the 6-week curriculum, pass all 5 hands-on security labs, and ship{" "}
+              . Build web-security foundations in your own apps, then complete the AI-security weeks, pass all 5 hands-on labs, and ship{" "}
               <span className="text-[var(--fg)] font-medium">AgentGuard</span> to qualify directly
               for Senior AI Security Engineer roles without resetting to entry-level IT.
             </p>
@@ -99,7 +99,7 @@ export function OverviewTab({ hub, onNavigate }: OverviewTabProps) {
             className="text-left p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between text-xs text-[var(--fg-muted)]">
-              <span>6-Week Roadmap</span>
+              <span>26-Week Roadmap</span>
               <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent)]" />
             </div>
             <div className="mt-1.5 text-lg font-semibold tabular-nums">

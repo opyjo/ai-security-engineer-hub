@@ -28,7 +28,7 @@ import { JobsTab } from "./JobsTab";
 
 const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: typeof Compass }[] = [
   { id: "overview", label: "Overview", shortLabel: "Overview", icon: Compass },
-  { id: "roadmap", label: "6-Week Roadmap", shortLabel: "Roadmap", icon: Map },
+  { id: "roadmap", label: "26-Week Roadmap", shortLabel: "Roadmap", icon: Map },
   { id: "labs", label: "Interactive Labs", shortLabel: "Labs", icon: FlaskConical },
   { id: "courses", label: "Courses & Certs", shortLabel: "Courses", icon: BookOpen },
   { id: "project", label: "Flagship Project", shortLabel: "AgentGuard", icon: Layers },
