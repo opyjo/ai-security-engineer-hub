@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { LEARN_PAGES } from "@/data/learnPages";
 import {
   BookOpen,
   Briefcase,
@@ -168,13 +169,16 @@ export function AppShell() {
               </button>
             );
           })}
-          <Link
-            href="/owasp"
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border shrink-0 border-[var(--danger)] text-[var(--danger)] bg-[var(--danger-soft)]"
-          >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            OWASP Top 10
-          </Link>
+          {LEARN_PAGES.map((p) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border shrink-0 border-[var(--danger)]/50 text-[var(--danger)] bg-[var(--danger-soft)]"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              {p.short}
+            </Link>
+          ))}
         </nav>
       </header>
 
@@ -223,16 +227,22 @@ export function AppShell() {
               );
             })}
 
-            <Link
-              href="/owasp"
-              className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--danger)] bg-[var(--danger-soft)] border border-[var(--danger)]/30 hover:border-[var(--danger)]"
-            >
-              <span className="flex items-center gap-2.5">
-                <ShieldAlert className="w-4 h-4 shrink-0" />
-                OWASP Top 10 Cheat Sheet
-              </span>
-              <span aria-hidden>&rarr;</span>
-            </Link>
+            <div className="mt-4 pt-4 border-t border-[var(--border)] space-y-1">
+              <div className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Learn AppSec</div>
+              {LEARN_PAGES.map((p) => (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--fg-muted)] hover:bg-[var(--surface)] hover:text-[var(--danger)]"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <ShieldAlert className="w-4 h-4 shrink-0 text-[var(--danger)]" />
+                    {p.short}
+                  </span>
+                  <span aria-hidden>&rarr;</span>
+                </Link>
+              ))}
+            </div>
 
             <div className="mt-6 p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-xs">
               <div className="font-semibold text-[var(--fg)]">Progress Saved Locally</div>

@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   BookOpenCheck,
   CheckCircle2,
   Circle,
@@ -12,151 +10,109 @@ import {
   Lightbulb,
   ListChecks,
   MessageSquareCode,
-  Moon,
   Search,
-  Shield,
-  Sun
+  Shield
 } from "lucide-react";
-import { OWASP_HOTSPOTS, OWASP_RISKS, type OwaspRisk } from "@/data/owasp";
+import type { Hotspot, OwaspRisk } from "@/data/owasp";
+import { LearnShell, readJSON, writeJSON } from "@/components/learn/LearnShell";
 import { AttackDiagram } from "./AttackDiagram";
 
-const HUB_KEY = "ai_security_engineer_hub_nextjs_v1";
-const LEARNED_KEY = "owasp_cheatsheet_learned_v1";
-
-function readJSON<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
+export interface CheatSheetConfig {
+  href: string;
+  title: string;
+  edition: string;
+  sourceUrl: string;
+  sourceLabel: string;
+  heading: string;
+  intro: string[];
+  mapHeading: string;
+  mapIntro: string;
+  risks: OwaspRisk[];
+  hotspots: Hotspot[];
+  storageKey: string;
+  codeIntro?: string;
 }
 
-export function OwaspCheatSheet() {
-  const [dark, setDark] = useState(false);
+export function RiskCheatSheet({ config }: { config: CheatSheetConfig }) {
+  const { risks, storageKey } = config;
   const [learned, setLearned] = useState<string[]>([]);
 
   useEffect(() => {
-    // Match the hub's saved theme, otherwise the system setting
-    const hub = readJSON<{ theme?: string } | null>(HUB_KEY, null);
-    const isDark = hub?.theme ? hub.theme === "dark" : window.matchMedia?.("(prefers-color-scheme: dark)").matches;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDark(Boolean(isDark));
-    setLearned(readJSON<string[]>(LEARNED_KEY, []));
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
-
-  const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    try {
-      const hub = readJSON<Record<string, unknown> | null>(HUB_KEY, null);
-      if (hub) window.localStorage.setItem(HUB_KEY, JSON.stringify({ ...hub, theme: next ? "dark" : "light" }));
-    } catch {
-      /* storage unavailable */
-    }
-  };
+    setLearned(readJSON<string[]>(storageKey, []));
+  }, [storageKey]);
 
   const toggleLearned = (code: string) => {
     setLearned((prev) => {
       const next = prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code];
-      try {
-        window.localStorage.setItem(LEARNED_KEY, JSON.stringify(next));
-      } catch {
-        /* storage unavailable */
-      }
+      writeJSON(storageKey, next);
       return next;
     });
   };
 
-  return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-muted)] hover:text-[var(--fg)] shrink-0"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> Hub
-            </Link>
-            <h1 className="text-sm font-semibold truncate">OWASP Top 10 (2025) Cheat Sheet</h1>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden sm:inline-flex text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] tabular-nums">
-              Learned {learned.length}/10
-            </span>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] cursor-pointer"
-            >
-              {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-        </div>
-        {/* Jump strip */}
-        <nav aria-label="Jump to risk" className="border-t border-[var(--border)]">
-          <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex gap-1.5 overflow-x-auto whitespace-nowrap">
-            {OWASP_RISKS.map((r) => (
-              <a
-                key={r.code}
-                href={`#${r.slug}`}
-                className={`inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-md border shrink-0 ${
-                  learned.includes(r.code)
-                    ? "border-[var(--success)] text-[var(--success)] bg-[var(--success-soft)]"
-                    : "border-[var(--border)] text-[var(--fg-muted)] bg-[var(--surface-subtle)]"
-                }`}
-              >
-                {r.code}
-              </a>
-            ))}
-            <a href="#quiz" className="text-xs font-semibold px-2.5 py-1 rounded-md border border-[var(--accent)] text-[var(--accent)] shrink-0">
-              Quiz
-            </a>
-          </div>
-        </nav>
-      </header>
+  const subNav = (
+    <nav aria-label="Jump to risk" className="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex gap-1.5 overflow-x-auto whitespace-nowrap">
+      {risks.map((r) => (
+        <a
+          key={r.code}
+          href={`#${r.slug}`}
+          className={`inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-md border shrink-0 ${
+            learned.includes(r.code)
+              ? "border-[var(--success)] text-[var(--success)] bg-[var(--success-soft)]"
+              : "border-[var(--border)] text-[var(--fg-muted)] bg-[var(--surface-subtle)]"
+          }`}
+        >
+          {r.code}
+        </a>
+      ))}
+      <a href="#quiz" className="text-xs font-semibold px-2.5 py-1 rounded-md border border-[var(--accent)] text-[var(--accent)] shrink-0">
+        Quiz
+      </a>
+    </nav>
+  );
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-8">
-        <Intro />
-        <AppMap />
-        <QuickReference learned={learned} />
-        {OWASP_RISKS.map((r) => (
-          <RiskSection key={r.code} risk={r} learned={learned.includes(r.code)} onToggle={() => toggleLearned(r.code)} />
-        ))}
-        <Quiz />
-        <footer className="text-xs text-[var(--fg-muted)] pb-10 leading-relaxed">
-          Category names and order follow the official{" "}
-          <a className="underline" href="https://top10.owasp.org/2025/" target="_blank" rel="noreferrer">
-            OWASP Top 10:2025
-          </a>
-          . Explanations, examples and diagrams are simplified for learning. Only ever test apps you own or have written permission to test.
-        </footer>
-      </main>
-    </div>
+  const badge = (
+    <span className="hidden sm:inline-flex text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] tabular-nums">
+      Learned {learned.length}/{risks.length}
+    </span>
+  );
+
+  return (
+    <LearnShell title={config.title} current={config.href} badge={badge} subNav={subNav}>
+      <Intro config={config} />
+      <AppMap config={config} />
+      <QuickReference risks={risks} learned={learned} />
+      {risks.map((r) => (
+        <RiskSection key={r.code} risk={r} edition={config.edition} learned={learned.includes(r.code)} onToggle={() => toggleLearned(r.code)} />
+      ))}
+      <Quiz risks={risks} />
+      <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+        Category names and order follow the official{" "}
+        <a className="underline" href={config.sourceUrl} target="_blank" rel="noreferrer">
+          {config.sourceLabel}
+        </a>
+        . Explanations, examples and diagrams are simplified for learning. Only ever test apps you own or have written permission to test.
+      </p>
+    </LearnShell>
   );
 }
 
-function Intro() {
+function Intro({ config }: { config: CheatSheetConfig }) {
   return (
     <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-3">
       <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">Start here</p>
-      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">The 10 most important web app security risks, explained simply</h2>
-      <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-        The OWASP Top 10 is the industry&apos;s shared list of the most serious web application risks. Interviewers expect you to know it, and almost every AppSec job uses it.
-      </p>
+      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">{config.heading}</h2>
+      {config.intro.map((p) => (
+        <p key={p} className="text-sm text-[var(--fg-muted)] leading-relaxed">
+          {p}
+        </p>
+      ))}
       <p className="text-sm text-[var(--fg-muted)] leading-relaxed">Each risk below has the same parts:</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         {[
           ["1", "Plain English + an everyday comparison"],
           ["2", "A clickable, animated attack diagram"],
-          ["3", "Vulnerable vs fixed Next.js code"],
+          ["3", config.codeIntro ?? "Vulnerable vs fixed code"],
           ["4", "How to test it, how to prevent it, and an interview question"]
         ].map(([n, t]) => (
           <div key={n} className="rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] p-2.5 flex gap-2">
@@ -172,21 +128,20 @@ function Intro() {
   );
 }
 
-function AppMap() {
+function AppMap({ config }: { config: CheatSheetConfig }) {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-lg font-semibold">Where each risk hits a typical app</h2>
-        <p className="text-sm text-[var(--fg-muted)]">A request flows from the browser to your server, database and services. Tap a code to jump to it.</p>
+        <h2 className="text-lg font-semibold">{config.mapHeading}</h2>
+        <p className="text-sm text-[var(--fg-muted)]">{config.mapIntro} Tap a code to jump to it.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {OWASP_HOTSPOTS.map((h, i) => {
-          const risks = OWASP_RISKS.filter((r) => r.hotspot === h.id);
+        {config.hotspots.map((h) => {
+          const risks = config.risks.filter((r) => r.hotspot === h.id);
           return (
             <div key={h.id} className="relative rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="font-semibold text-sm">{h.label}</div>
-                <span className="text-[10px] font-mono text-[var(--fg-muted)]">{i < 3 ? "request path" : "around the app"}</span>
               </div>
               <div className="text-xs text-[var(--fg-muted)]">{h.detail}</div>
               <div className="flex flex-wrap gap-1.5">
@@ -202,9 +157,7 @@ function AppMap() {
                     </a>
                   ))
                 ) : (
-                  <span className="text-xs text-[var(--fg-muted)]">
-                    Mostly via A05 (XSS), A07 (cookies) and A08 (scripts)
-                  </span>
+                  <span className="text-xs text-[var(--fg-muted)]">{h.fallback}</span>
                 )}
               </div>
             </div>
@@ -215,14 +168,14 @@ function AppMap() {
   );
 }
 
-function QuickReference({ learned }: { learned: string[] }) {
+function QuickReference({ risks, learned }: { risks: OwaspRisk[]; learned: string[] }) {
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">Quick reference</h2>
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
-        {OWASP_RISKS.map((r) => (
+        {risks.map((r) => (
           <a key={r.code} href={`#${r.slug}`} className="flex gap-3 p-3 hover:bg-[var(--surface-subtle)]">
-            <span className="font-mono text-xs font-bold text-[var(--accent)] pt-0.5 w-8 shrink-0">{r.code}</span>
+            <span className="font-mono text-xs font-bold text-[var(--accent)] pt-0.5 w-12 shrink-0">{r.code}</span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5 text-sm font-semibold">
                 {r.name}
@@ -241,14 +194,14 @@ function QuickReference({ learned }: { learned: string[] }) {
   );
 }
 
-function RiskSection({ risk, learned, onToggle }: { risk: OwaspRisk; learned: boolean; onToggle: () => void }) {
+function RiskSection({ risk, edition, learned, onToggle }: { risk: OwaspRisk; edition: string; learned: boolean; onToggle: () => void }) {
   const [codeTab, setCodeTab] = useState<"bad" | "good">("bad");
   return (
     <section id={risk.slug} className="scroll-mt-32 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-5">
       {/* Title */}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-xs font-mono font-bold text-[var(--accent)]">{risk.code}:2025</div>
+          <div className="text-xs font-mono font-bold text-[var(--accent)]">{risk.code}:{edition}</div>
           <h2 className="text-xl font-semibold tracking-tight">{risk.name}</h2>
           <p className="text-sm font-medium">{risk.oneLiner}</p>
         </div>
@@ -373,12 +326,12 @@ function RiskSection({ risk, learned, onToggle }: { risk: OwaspRisk; learned: bo
   );
 }
 
-function Quiz() {
+function Quiz({ risks }: { risks: OwaspRisk[] }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const finished = i >= OWASP_RISKS.length;
-  const r = OWASP_RISKS[i];
+  const finished = i >= risks.length;
+  const r = risks[i];
 
   return (
     <section id="quiz" className="scroll-mt-32 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
@@ -387,15 +340,15 @@ function Quiz() {
           <BookOpenCheck className="w-5 h-5 text-[var(--accent)]" /> Check yourself
         </h2>
         <span className="text-xs text-[var(--fg-muted)] tabular-nums">
-          {finished ? "Done" : `Question ${i + 1}/10`} · Score {score}
+          {finished ? "Done" : `Question ${i + 1}/${risks.length}`} · Score {score}
         </span>
       </div>
 
       {finished ? (
         <div className="space-y-3">
           <p className="text-sm">
-            You scored <strong>{score}/10</strong>.{" "}
-            {score >= 8 ? "Great work. You know the Top 10 well." : "Review the risks you missed, then try again."}
+            You scored <strong>{score}/{risks.length}</strong>.{" "}
+            {score >= Math.ceil(risks.length * 0.8) ? "Great work. You know this list well." : "Review the risks you missed, then try again."}
           </p>
           <button
             type="button"
@@ -457,7 +410,7 @@ function Quiz() {
                 }}
                 className="text-xs font-semibold px-3 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer"
               >
-                {i === OWASP_RISKS.length - 1 ? "See score" : "Next question"}
+                {i === risks.length - 1 ? "See score" : "Next question"}
               </button>
             </div>
           )}
