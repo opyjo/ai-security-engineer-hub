@@ -67,3 +67,31 @@ pre {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* OWASP cheat sheet animations */
+@keyframes owasp-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes owasp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.owasp-step-in {
+  animation: owasp-fade-in 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .owasp-step-in,
+  .owasp-step-in path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .owasp-packet {
+    display: none;
+  }
+}
