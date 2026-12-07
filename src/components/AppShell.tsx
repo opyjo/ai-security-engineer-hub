@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import {
   BookOpen,
   Briefcase,
@@ -13,6 +14,7 @@ import {
   Moon,
   RotateCcw,
   Shield,
+  ShieldAlert,
   Sun,
   Upload
 } from "lucide-react";
@@ -166,6 +168,13 @@ export function AppShell() {
               </button>
             );
           })}
+          <Link
+            href="/owasp"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border shrink-0 border-[var(--danger)] text-[var(--danger)] bg-[var(--danger-soft)]"
+          >
+            <ShieldAlert className="w-3.5 h-3.5" />
+            OWASP Top 10
+          </Link>
         </nav>
       </header>
 
@@ -213,6 +222,17 @@ export function AppShell() {
                 </button>
               );
             })}
+
+            <Link
+              href="/owasp"
+              className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--danger)] bg-[var(--danger-soft)] border border-[var(--danger)]/30 hover:border-[var(--danger)]"
+            >
+              <span className="flex items-center gap-2.5">
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                OWASP Top 10 Cheat Sheet
+              </span>
+              <span aria-hidden>&rarr;</span>
+            </Link>
 
             <div className="mt-6 p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] space-y-2 text-xs">
               <div className="font-semibold text-[var(--fg)]">Progress Saved Locally</div>
