@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, FolderTree, Layers } from "lucide-react";
+import {
+  Check,
+  Code2,
+  Copy,
+  FolderTree,
+  Layers,
+  ShieldCheck
+} from "lucide-react";
 import {
   ARCH_LAYERS,
   PROJECT_MILESTONES,
@@ -13,13 +20,12 @@ import type { useHubState } from "@/hooks/useHubState";
 type HubHook = ReturnType<typeof useHubState>;
 
 export function ProjectTab({ hub }: { hub: HubHook }) {
-  const { state, toggleProjectMilestone } = hub;
+  const { state, metrics, toggleProjectMilestone } = hub;
   const [selectedLayerId, setSelectedLayerId] = useState<string>("proxy");
   const [snippetKey, setSnippetKey] = useState<string>("policy");
   const [copied, setCopied] = useState(false);
 
-  const activeLayer =
-    ARCH_LAYERS.find((l) => l.id === selectedLayerId) ?? ARCH_LAYERS[2];
+  const activeLayer = ARCH_LAYERS.find((l) => l.id === selectedLayerId) ?? ARCH_LAYERS[2];
   const activeSnippet = PROJECT_SNIPPETS[snippetKey] ?? PROJECT_SNIPPETS.policy;
 
   const handleCopy = async () => {
@@ -28,62 +34,80 @@ export function ProjectTab({ hub }: { hub: HubHook }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      // clipboard unavailable
+      /* clipboard unavailable */
     }
   };
 
+  const phases = ["Part 1: Proxy & AWS", "Part 2: Console & Proof"] as const;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Architecture Explorer */}
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
+      <section className="rounded-2xl card-surface p-5 sm:p-7 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-2 max-w-3xl">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
               <Layers className="w-3.5 h-3.5" />
-              Weeks 4–5 Flagship Portfolio Project
+              Weeks 22–23 Flagship Portfolio Build
             </div>
-            <h2 className="text-lg sm:text-xl font-semibold">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
               AgentGuard &mdash; Agentic Tool-Call Firewall &amp; Forensic Audit Gateway
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--fg-muted)] max-w-3xl leading-relaxed">
-              The single portfolio project that proves Senior AI Security readiness across your full
-              stack: Python FastAPI, Next.js/React, AWS IAM/DynamoDB, and automated Promptfoo +
-              Semgrep CI gates. Click any architecture layer below to inspect its security spec.
+            <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
+              The flagship architecture proving Senior AI Security readiness across Python FastAPI,
+              Next.js/React, AWS IAM/DynamoDB, and automated Promptfoo + Semgrep CI gates. Select any
+              layer below to inspect its deterministic security spec.
             </p>
           </div>
-          <span className="text-xs font-mono px-3 py-1.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] shrink-0">
-            FastAPI · Next.js · AWS · Promptfoo
-          </span>
+
+          <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
+            <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--fg-secondary)]">
+              FastAPI · Next.js · AWS · Promptfoo
+            </span>
+            <span className="text-xs font-mono text-[var(--fg-muted)] tabular-nums">
+              Milestones: <strong className="text-[var(--fg)]">{metrics.doneProject}/{metrics.totalProject}</strong> ({metrics.projectPct}%)
+            </span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 border-t border-[var(--border)]">
-          <div className="lg:col-span-5 space-y-2">
+        {/* Interactive Pipeline + Detail Panel */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-5 border-t border-[var(--border)]">
+          {/* Layer Flow Rail */}
+          <div className="lg:col-span-5 space-y-0">
             {ARCH_LAYERS.map((layer, idx) => {
               const selected = layer.id === activeLayer.id;
               return (
-                <div key={layer.id} className="space-y-1.5">
+                <div key={layer.id} className="relative">
                   <button
                     type="button"
                     onClick={() => setSelectedLayerId(layer.id)}
-                    className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
+                    className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex items-center gap-3.5 ${
                       selected
-                        ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                        : "border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]"
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-[inset_0_0_0_1px_var(--accent-border)]"
+                        : "border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono font-semibold text-[var(--accent-strong)]">
-                        LAYER {layer.step}
-                      </span>
-                      <span className="text-[var(--fg-muted)]">{layer.stack}</span>
-                    </div>
-                    <div className="text-sm font-semibold mt-0.5 text-[var(--fg)]">
-                      {layer.name}
+                    <span
+                      className={`w-8 h-8 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 ${
+                        selected
+                          ? "bg-[var(--accent)] text-white"
+                          : "bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-muted)]"
+                      }`}
+                    >
+                      {layer.step}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold text-[var(--fg)] truncate">
+                        {layer.name}
+                      </div>
+                      <div className="text-xs text-[var(--fg-muted)] truncate mt-0.5">
+                        {layer.stack}
+                      </div>
                     </div>
                   </button>
                   {idx < ARCH_LAYERS.length - 1 && (
-                    <div className="text-center text-xs text-[var(--fg-muted)] select-none">
-                      &darr;
+                    <div className="flex justify-center py-1" aria-hidden>
+                      <div className="w-px h-4 bg-[var(--border-strong)]" />
                     </div>
                   )}
                 </div>
@@ -91,141 +115,213 @@ export function ProjectTab({ hub }: { hub: HubHook }) {
             })}
           </div>
 
-          <div className="lg:col-span-7 p-5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          {/* Active Layer Spec Inspector */}
+          <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] flex flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
                 <div>
-                  <span className="text-xs font-mono text-[var(--accent)]">
-                    LAYER {activeLayer.step}
-                  </span>
-                  <h3 className="text-base font-semibold">{activeLayer.name}</h3>
+                  <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--accent)]">
+                    Layer {activeLayer.step} Specification
+                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight mt-0.5 text-[var(--fg)]">
+                    {activeLayer.name}
+                  </h3>
                 </div>
-                <span className="text-xs px-2.5 py-1 rounded-md bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-muted)]">
+                <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-secondary)]">
                   {activeLayer.stack}
                 </span>
               </div>
 
-              <p className="text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed">
+              <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
                 {activeLayer.summary}
               </p>
 
-              <div className="space-y-1.5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)]">
+              <div className="space-y-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--fg-muted)]">
                   Deterministic Security Controls
                 </div>
-                <ul className="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-[var(--fg)] leading-relaxed">
+                <ul className="space-y-2">
                   {activeLayer.controls.map((c, i) => (
-                    <li key={i}>{c}</li>
+                    <li
+                      key={i}
+                      className="flex items-start gap-2.5 text-sm text-[var(--fg)] leading-relaxed"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
+                      <span>{c}</span>
+                    </li>
                   ))}
                 </ul>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs">
-              <span className="font-semibold text-[var(--fg)]">Shippable Deliverable: </span>
-              <span className="text-[var(--fg-muted)]">{activeLayer.deliverable}</span>
+            <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--accent-border)] text-xs sm:text-sm">
+              <span className="font-semibold text-[var(--accent-strong)]">Shippable Deliverable: </span>
+              <span className="text-[var(--fg-secondary)]">{activeLayer.deliverable}</span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Starter Code + Repo Structure */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm sm:text-base font-semibold">Production Starter Templates</h3>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {Object.entries(PROJECT_SNIPPETS).map(([key, item]) => (
+      {/* Starter Code IDE Window + Repo Layout */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* IDE Code Explorer */}
+        <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[var(--border)] shadow-[var(--shadow-sm)] flex flex-col bg-[var(--code-bg)]">
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b"
+            style={{ backgroundColor: "var(--code-header)", borderColor: "var(--code-border)" }}
+          >
+            <div className="flex items-center gap-2">
+              <Code2 className="w-4 h-4 text-sky-400" />
+              <span className="text-xs font-semibold text-slate-200">
+                Production Starter Templates
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-colors cursor-pointer"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? "Copied" : "Copy Snippet"}
+            </button>
+          </div>
+
+          {/* File Tabs */}
+          <div
+            className="flex items-center gap-1 px-3 pt-2 overflow-x-auto border-b"
+            style={{ backgroundColor: "var(--code-header)", borderColor: "var(--code-border)" }}
+          >
+            {Object.entries(PROJECT_SNIPPETS).map(([key, item]) => {
+              const active = snippetKey === key;
+              return (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setSnippetKey(key)}
-                  className={`text-xs px-2.5 py-1 rounded-lg border cursor-pointer transition-colors ${
-                    snippetKey === key
-                      ? "bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)] font-medium"
-                      : "bg-[var(--surface-subtle)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]"
+                  className={`text-xs font-mono px-3 py-2 rounded-t-lg border-b-2 transition-colors shrink-0 cursor-pointer ${
+                    active
+                      ? "bg-[var(--code-bg)] text-white border-sky-400 font-medium"
+                      : "text-slate-400 border-transparent hover:text-slate-200"
                   }`}
                 >
                   {item.label}
                 </button>
-              ))}
+              );
+            })}
+          </div>
+
+          <pre className="flex-1 text-xs font-mono leading-relaxed p-4 sm:p-5 text-[var(--code-fg)] overflow-x-auto max-h-[440px]">
+            {activeSnippet.code}
+          </pre>
+        </div>
+
+        {/* Monorepo Tree */}
+        <div className="lg:col-span-5 rounded-2xl card-surface p-5 sm:p-6 flex flex-col gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+              <FolderTree className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold tracking-tight">Target GitHub Repo Layout</h3>
+              <p className="text-xs text-[var(--fg-muted)]">
+                Clean monorepo recruiters &amp; Staff engineers can scan in 2 minutes
+              </p>
             </div>
           </div>
 
-          <div className="relative">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md border border-neutral-700 bg-neutral-900 text-neutral-100 hover:bg-neutral-800 cursor-pointer"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? "Copied" : "Copy"}
-            </button>
-            <pre className="text-xs font-mono leading-relaxed p-4 pt-11 sm:pt-4 rounded-xl bg-[var(--code-bg)] text-[var(--code-fg)] overflow-x-auto border border-[var(--border)] max-h-[430px]">
-              {activeSnippet.code}
-            </pre>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <FolderTree className="w-4 h-4 text-[var(--accent)]" />
-            <h3 className="text-sm sm:text-base font-semibold">Target GitHub Repo Layout</h3>
-          </div>
-          <p className="text-xs text-[var(--fg-muted)]">
-            Clean monorepo layout recruiters and staff engineers can review in 2 minutes.
-          </p>
-          <pre className="text-xs font-mono leading-relaxed p-4 rounded-xl bg-[var(--code-bg)] text-[var(--code-fg)] overflow-x-auto border border-[var(--border)]">
+          <pre
+            className="flex-1 text-xs font-mono leading-relaxed p-4 rounded-xl overflow-x-auto border"
+            style={{
+              backgroundColor: "var(--code-bg)",
+              color: "var(--code-fg)",
+              borderColor: "var(--code-border)"
+            }}
+          >
             {REPO_STRUCTURE}
           </pre>
         </div>
-      </div>
+      </section>
 
-      {/* 10 Ship-Ready Milestones */}
-      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-semibold">10 Ship-Ready Engineering Milestones</h3>
-            <p className="text-xs text-[var(--fg-muted)] mt-0.5">
-              Each milestone includes objective acceptance criteria so your portfolio holds up under Senior/Staff technical scrutiny.
-            </p>
-          </div>
+      {/* 10 Ship-Ready Milestones grouped by phase */}
+      <section className="rounded-2xl card-surface p-5 sm:p-6 space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold tracking-tight">
+            10 Ship-Ready Engineering Milestones
+          </h3>
+          <p className="text-sm text-[var(--fg-muted)] mt-0.5">
+            Objective acceptance criteria designed to withstand Senior/Staff technical deep-dives.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {PROJECT_MILESTONES.map((m) => {
-            const checked = !!state.project[m.id];
+        <div className="space-y-6">
+          {phases.map((phaseName) => {
+            const list = PROJECT_MILESTONES.filter((m) => m.phase === phaseName);
+            const done = list.filter((m) => state.project[m.id]).length;
+            const pct = Math.round((done / list.length) * 100);
             return (
-              <label
-                key={m.id}
-                className={`flex items-start gap-3 p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] cursor-pointer transition-opacity ${
-                  checked ? "opacity-75" : ""
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleProjectMilestone(m.id)}
-                  className="mt-0.5 accent-[var(--accent)] shrink-0"
-                />
-                <div className="space-y-1 text-xs">
-                  <div className="text-[var(--accent)] font-medium">{m.phase}</div>
-                  <div
-                    className={`text-sm font-medium ${
-                      checked ? "line-through text-[var(--fg-muted)]" : "text-[var(--fg)]"
-                    }`}
-                  >
-                    {m.title}
+              <div key={phaseName} className="space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+                    {phaseName}
                   </div>
-                  <div className="text-[var(--fg-muted)] leading-relaxed">
-                    Done when: {m.acceptanceCriteria}
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-mono text-[var(--fg-muted)] tabular-nums">
+                      {done}/{list.length}
+                    </span>
+                    <div className="w-24 h-1.5 rounded-full bg-[var(--surface-hover)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[var(--success)] transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
-              </label>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {list.map((m) => {
+                    const checked = !!state.project[m.id];
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => toggleProjectMilestone(m.id)}
+                        className={`text-left flex items-start gap-3.5 p-4 rounded-xl border transition-all cursor-pointer ${
+                          checked
+                            ? "border-[var(--success-border)] bg-[var(--success-soft)]/50"
+                            : "border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)]"
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                            checked
+                              ? "bg-[var(--success)] border-[var(--success)] text-white"
+                              : "bg-[var(--surface)] border-[var(--border-strong)]"
+                          }`}
+                        >
+                          {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        </span>
+                        <div className="space-y-1 min-w-0">
+                          <div
+                            className={`text-sm font-semibold leading-snug ${
+                              checked ? "line-through text-[var(--fg-muted)]" : "text-[var(--fg)]"
+                            }`}
+                          >
+                            {m.title}
+                          </div>
+                          <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+                            <span className="font-medium text-[var(--fg-secondary)]">Done when:</span>{" "}
+                            {m.acceptanceCriteria}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

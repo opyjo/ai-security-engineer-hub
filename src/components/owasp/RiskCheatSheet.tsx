@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import {
+  ArrowRight,
   BookOpenCheck,
+  Check,
   CheckCircle2,
   Circle,
+  Copy,
   ExternalLink,
   FlaskConical,
   Lightbulb,
@@ -51,28 +54,34 @@ export function RiskCheatSheet({ config }: { config: CheatSheetConfig }) {
   };
 
   const subNav = (
-    <nav aria-label="Jump to risk" className="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex gap-1.5 overflow-x-auto whitespace-nowrap">
+    <nav
+      aria-label="Jump to risk"
+      className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex gap-1.5 overflow-x-auto whitespace-nowrap"
+    >
       {risks.map((r) => (
         <a
           key={r.code}
           href={`#${r.slug}`}
-          className={`inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-md border shrink-0 ${
+          className={`inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg border shrink-0 transition-colors ${
             learned.includes(r.code)
-              ? "border-[var(--success)] text-[var(--success)] bg-[var(--success-soft)]"
-              : "border-[var(--border)] text-[var(--fg-muted)] bg-[var(--surface-subtle)]"
+              ? "border-[var(--success-border)] text-[var(--success)] bg-[var(--success-soft)]"
+              : "border-[var(--border)] text-[var(--fg-muted)] bg-[var(--surface)] hover:text-[var(--fg)] hover:border-[var(--border-strong)]"
           }`}
         >
           {r.code}
         </a>
       ))}
-      <a href="#quiz" className="text-xs font-semibold px-2.5 py-1 rounded-md border border-[var(--accent)] text-[var(--accent)] shrink-0">
+      <a
+        href="#quiz"
+        className="text-xs font-semibold px-3 py-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-strong)] shrink-0 hover:bg-[var(--accent)] hover:text-white transition-colors"
+      >
         Quiz
       </a>
     </nav>
   );
 
   const badge = (
-    <span className="hidden sm:inline-flex text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] tabular-nums">
+    <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-3 py-1 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-strong)] tabular-nums">
       Learned {learned.length}/{risks.length}
     </span>
   );
@@ -83,15 +92,27 @@ export function RiskCheatSheet({ config }: { config: CheatSheetConfig }) {
       <AppMap config={config} />
       <QuickReference risks={risks} learned={learned} />
       {risks.map((r) => (
-        <RiskSection key={r.code} risk={r} edition={config.edition} learned={learned.includes(r.code)} onToggle={() => toggleLearned(r.code)} />
+        <RiskSection
+          key={r.code}
+          risk={r}
+          edition={config.edition}
+          learned={learned.includes(r.code)}
+          onToggle={() => toggleLearned(r.code)}
+        />
       ))}
       <Quiz risks={risks} />
       <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
         Category names and order follow the official{" "}
-        <a className="underline" href={config.sourceUrl} target="_blank" rel="noreferrer">
+        <a
+          className="text-[var(--accent)] hover:underline"
+          href={config.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
           {config.sourceLabel}
         </a>
-        . Explanations, examples and diagrams are simplified for learning. Only ever test apps you own or have written permission to test.
+        . Explanations, examples and diagrams are simplified for learning. Only ever test apps you
+        own or have written permission to test.
       </p>
     </LearnShell>
   );
@@ -99,59 +120,81 @@ export function RiskCheatSheet({ config }: { config: CheatSheetConfig }) {
 
 function Intro({ config }: { config: CheatSheetConfig }) {
   return (
-    <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-3">
-      <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">Start here</p>
-      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">{config.heading}</h2>
-      {config.intro.map((p) => (
-        <p key={p} className="text-sm text-[var(--fg-muted)] leading-relaxed">
-          {p}
+    <section className="relative overflow-hidden rounded-2xl card-surface">
+      <div aria-hidden className="absolute inset-0 hero-grid-bg opacity-55 pointer-events-none" />
+      <div className="relative p-6 sm:p-8 space-y-4">
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+          Field Guide Overview
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)]">
+          {config.heading}
+        </h2>
+        <div className="space-y-2.5 max-w-3xl">
+          {config.intro.map((p) => (
+            <p key={p} className="text-sm sm:text-[15px] text-[var(--fg-muted)] leading-relaxed">
+              {p}
+            </p>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          {[
+            ["01", "Plain English + everyday analogy"],
+            ["02", "Clickable, animated attack diagram"],
+            ["03", config.codeIntro ?? "Vulnerable vs fixed code"],
+            ["04", "Testing steps, prevention & interview Q"]
+          ].map(([n, t]) => (
+            <div
+              key={n}
+              className="rounded-xl bg-[var(--surface)]/90 border border-[var(--border)] p-3.5 space-y-1"
+            >
+              <span className="font-mono text-xs font-bold text-[var(--accent)]">{n}</span>
+              <div className="text-xs sm:text-[13px] font-medium text-[var(--fg)] leading-snug">
+                {t}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-xs text-[var(--fg-muted)]">
+          Tip: inside each sequence diagram, click{" "}
+          <strong className="text-[var(--fg)]">Play</strong> to watch the exploit, then switch to{" "}
+          <strong className="text-[var(--fg)]">With the fix</strong> to see the defense block it.
         </p>
-      ))}
-      <p className="text-sm text-[var(--fg-muted)] leading-relaxed">Each risk below has the same parts:</p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-        {[
-          ["1", "Plain English + an everyday comparison"],
-          ["2", "A clickable, animated attack diagram"],
-          ["3", config.codeIntro ?? "Vulnerable vs fixed code"],
-          ["4", "How to test it, how to prevent it, and an interview question"]
-        ].map(([n, t]) => (
-          <div key={n} className="rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] p-2.5 flex gap-2">
-            <span className="font-mono font-bold text-[var(--accent)]">{n}</span>
-            <span>{t}</span>
-          </div>
-        ))}
       </div>
-      <p className="text-xs text-[var(--fg-muted)]">
-        Tip: in each diagram, press <strong className="text-[var(--fg)]">Play</strong> to watch the attack, then <strong className="text-[var(--fg)]">With the fix</strong> to see it blocked.
-      </p>
     </section>
   );
 }
 
 function AppMap({ config }: { config: CheatSheetConfig }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">{config.mapHeading}</h2>
-        <p className="text-sm text-[var(--fg-muted)]">{config.mapIntro} Tap a code to jump to it.</p>
+        <h2 className="text-lg font-semibold tracking-tight">{config.mapHeading}</h2>
+        <p className="text-sm text-[var(--fg-muted)] mt-0.5">
+          {config.mapIntro} Click any risk badge to jump directly to its walkthrough.
+        </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         {config.hotspots.map((h) => {
           const risks = config.risks.filter((r) => r.hotspot === h.id);
           return (
-            <div key={h.id} className="relative rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="font-semibold text-sm">{h.label}</div>
+            <div
+              key={h.id}
+              className="rounded-2xl card-surface p-4 space-y-2.5 flex flex-col justify-between"
+            >
+              <div className="space-y-1">
+                <div className="font-semibold text-sm text-[var(--fg)]">{h.label}</div>
+                <div className="text-xs text-[var(--fg-muted)] leading-relaxed">{h.detail}</div>
               </div>
-              <div className="text-xs text-[var(--fg-muted)]">{h.detail}</div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 pt-1">
                 {risks.length ? (
                   risks.map((r) => (
                     <a
                       key={r.code}
                       href={`#${r.slug}`}
                       title={r.name}
-                      className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/40"
+                      className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger-border)] hover:bg-[var(--danger)] hover:text-white transition-colors"
                     >
                       {r.code}
                     </a>
@@ -170,23 +213,34 @@ function AppMap({ config }: { config: CheatSheetConfig }) {
 
 function QuickReference({ risks, learned }: { risks: OwaspRisk[]; learned: string[] }) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Quick reference</h2>
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+    <section className="space-y-4">
+      <h2 className="text-lg font-semibold tracking-tight">Quick Reference Index</h2>
+      <div className="rounded-2xl card-surface divide-y divide-[var(--border)] overflow-hidden">
         {risks.map((r) => (
-          <a key={r.code} href={`#${r.slug}`} className="flex gap-3 p-3 hover:bg-[var(--surface-subtle)]">
-            <span className="font-mono text-xs font-bold text-[var(--accent)] pt-0.5 w-12 shrink-0">{r.code}</span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-sm font-semibold">
+          <a
+            key={r.code}
+            href={`#${r.slug}`}
+            className="group flex items-start gap-4 p-4 hover:bg-[var(--surface-hover)] transition-colors"
+          >
+            <span className="font-mono text-xs font-bold px-2 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-strong)] shrink-0 mt-0.5">
+              {r.code}
+            </span>
+            <span className="min-w-0 flex-1 space-y-1">
+              <span className="flex items-center gap-2 text-sm font-semibold text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors">
                 {r.name}
-                {learned.includes(r.code) && <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)]" />}
+                {learned.includes(r.code) && (
+                  <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />
+                )}
               </span>
-              <span className="block text-xs text-[var(--fg-muted)] mt-0.5">{r.oneLiner}</span>
-              <span className="block text-xs mt-1">
-                <span className="text-[var(--success)] font-medium">Main fix: </span>
-                {r.prevent[0]}
+              <span className="block text-xs sm:text-[13px] text-[var(--fg-muted)]">
+                {r.oneLiner}
+              </span>
+              <span className="block text-xs pt-0.5">
+                <span className="text-[var(--success)] font-semibold">Primary Fix: </span>
+                <span className="text-[var(--fg-secondary)]">{r.prevent[0]}</span>
               </span>
             </span>
+            <ArrowRight className="w-4 h-4 text-[var(--fg-muted)] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
           </a>
         ))}
       </div>
@@ -194,105 +248,190 @@ function QuickReference({ risks, learned }: { risks: OwaspRisk[]; learned: strin
   );
 }
 
-function RiskSection({ risk, edition, learned, onToggle }: { risk: OwaspRisk; edition: string; learned: boolean; onToggle: () => void }) {
+function RiskSection({
+  risk,
+  edition,
+  learned,
+  onToggle
+}: {
+  risk: OwaspRisk;
+  edition: string;
+  learned: boolean;
+  onToggle: () => void;
+}) {
   const [codeTab, setCodeTab] = useState<"bad" | "good">("bad");
+  const [copied, setCopied] = useState(false);
+
+  const currentCode = codeTab === "bad" ? risk.vulnerableCode : risk.fixedCode;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(currentCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
   return (
-    <section id={risk.slug} className="scroll-mt-32 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-5">
-      {/* Title */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="text-xs font-mono font-bold text-[var(--accent)]">{risk.code}:{edition}</div>
-          <h2 className="text-xl font-semibold tracking-tight">{risk.name}</h2>
-          <p className="text-sm font-medium">{risk.oneLiner}</p>
+    <section
+      id={risk.slug}
+      className="scroll-mt-32 rounded-2xl card-surface p-5 sm:p-7 space-y-6"
+    >
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[var(--border)]">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2">
+            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-strong)] border border-[var(--accent-border)]">
+              {risk.code}:{edition}
+            </span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--fg)]">
+            {risk.name}
+          </h2>
+          <p className="text-sm sm:text-[15px] font-medium text-[var(--fg-secondary)]">
+            {risk.oneLiner}
+          </p>
         </div>
+
         <button
           type="button"
           onClick={onToggle}
-          className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border shrink-0 cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border shrink-0 transition-colors cursor-pointer ${
             learned
-              ? "border-[var(--success)] text-[var(--success)] bg-[var(--success-soft)]"
-              : "border-[var(--border)] text-[var(--fg-muted)] bg-[var(--surface-subtle)]"
+              ? "border-[var(--success-border)] text-[var(--success)] bg-[var(--success-soft)]"
+              : "border-[var(--border-strong)] text-[var(--fg-secondary)] bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
           }`}
         >
-          {learned ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Circle className="w-3.5 h-3.5" />}
+          {learned ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
           {learned ? "Learned" : "Mark learned"}
         </button>
       </div>
 
-      {/* Analogy + explanation */}
-      <div className="rounded-xl bg-[var(--warning-soft)] border border-[var(--warning)]/40 p-3.5 flex gap-2.5">
-        <Lightbulb className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
-        <p className="text-sm leading-relaxed">
-          <span className="font-semibold">Think of it like this: </span>
-          {risk.analogy}
+      {/* Analogy + Deep Dive */}
+      <div className="space-y-3.5">
+        <div className="rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] p-4 flex gap-3">
+          <Lightbulb className="w-4.5 h-4.5 text-[var(--warning)] shrink-0 mt-0.5" />
+          <p className="text-sm leading-relaxed text-[var(--fg)]">
+            <span className="font-semibold">Mental model: </span>
+            {risk.analogy}
+          </p>
+        </div>
+        <p className="text-sm sm:text-[15px] text-[var(--fg-muted)] leading-relaxed">
+          {risk.explanation}
         </p>
       </div>
-      <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{risk.explanation}</p>
 
-      {/* Diagram */}
-      <div className="space-y-2">
-        <h3 className="text-sm font-semibold">See it happen</h3>
-        <AttackDiagram actors={risk.actors} attackFlow={risk.attackFlow} fixedFlow={risk.fixedFlow} title={risk.name} />
+      {/* Animated Attack Diagram */}
+      <div className="space-y-2.5">
+        <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--fg-muted)]">
+          Interactive Attack Walkthrough
+        </h3>
+        <AttackDiagram
+          actors={risk.actors}
+          attackFlow={risk.attackFlow}
+          fixedFlow={risk.fixedFlow}
+          title={risk.name}
+        />
       </div>
 
-      {/* Code */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">In code</h3>
-          <div className="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--surface-subtle)]">
+      {/* IDE Code Diff Switcher */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--fg-muted)]">
+            In Code: Vulnerable vs Hardened
+          </h3>
+          <div className="inline-flex rounded-xl border border-[var(--border)] p-1 bg-[var(--surface-subtle)]">
             <button
               type="button"
               onClick={() => setCodeTab("bad")}
-              className={`text-xs font-medium px-2.5 py-1 rounded-md cursor-pointer ${codeTab === "bad" ? "bg-[var(--danger)] text-white" : "text-[var(--fg-muted)]"}`}
+              className={`text-xs font-semibold px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                codeTab === "bad"
+                  ? "bg-[var(--danger)] text-white shadow-xs"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+              }`}
             >
               Vulnerable
             </button>
             <button
               type="button"
               onClick={() => setCodeTab("good")}
-              className={`text-xs font-medium px-2.5 py-1 rounded-md cursor-pointer ${codeTab === "good" ? "bg-[var(--success)] text-white" : "text-[var(--fg-muted)]"}`}
+              className={`text-xs font-semibold px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                codeTab === "good"
+                  ? "bg-[var(--success)] text-white shadow-xs"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+              }`}
             >
               Fixed
             </button>
           </div>
         </div>
-        <pre
-          className="text-xs leading-relaxed rounded-xl p-3.5 overflow-x-auto font-mono border-l-4"
+
+        <div
+          className="rounded-xl overflow-hidden border"
           style={{
-            whiteSpace: "pre",
-            wordBreak: "normal",
-            background: "var(--code-bg)",
-            color: "var(--code-fg)",
-            borderLeftColor: codeTab === "bad" ? "var(--danger)" : "var(--success)"
+            backgroundColor: "var(--code-bg)",
+            borderColor: codeTab === "bad" ? "var(--danger-border)" : "var(--success-border)"
           }}
         >
-          <code>{codeTab === "bad" ? risk.vulnerableCode : risk.fixedCode}</code>
-        </pre>
+          <div
+            className="flex items-center justify-between px-4 py-2 border-b"
+            style={{ backgroundColor: "var(--code-header)", borderColor: "var(--code-border)" }}
+          >
+            <span
+              className={`text-[11px] font-mono font-semibold ${
+                codeTab === "bad" ? "text-rose-400" : "text-emerald-400"
+              }`}
+            >
+              {codeTab === "bad" ? "vulnerable.ts" : "hardened.ts"}
+            </span>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 cursor-pointer"
+            >
+              {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+          <pre
+            className="text-xs sm:text-[13px] leading-relaxed p-4 overflow-x-auto font-mono"
+            style={{
+              whiteSpace: "pre",
+              wordBreak: "normal",
+              color: "var(--code-fg)"
+            }}
+          >
+            <code>{currentCode}</code>
+          </pre>
+        </div>
       </div>
 
-      {/* Test + prevent */}
-      <div className="grid sm:grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[var(--border)] p-3.5 space-y-2">
-          <h3 className="text-sm font-semibold flex items-center gap-1.5">
-            <Search className="w-4 h-4 text-[var(--accent)]" /> How to test your own apps
+      {/* Test + Prevent */}
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 space-y-2.5">
+          <h3 className="text-sm font-semibold flex items-center gap-2 text-[var(--fg)]">
+            <Search className="w-4 h-4 text-[var(--accent)]" /> How to Test Your Own Apps
           </h3>
-          <ul className="space-y-1.5 text-sm">
+          <ul className="space-y-2 text-xs sm:text-[13.5px] text-[var(--fg-secondary)] leading-relaxed">
             {risk.howToTest.map((t) => (
               <li key={t} className="flex gap-2">
-                <span className="text-[var(--accent)]">›</span>
+                <span className="text-[var(--accent)] font-bold">&rsaquo;</span>
                 <span>{t}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="rounded-xl border border-[var(--border)] p-3.5 space-y-2">
-          <h3 className="text-sm font-semibold flex items-center gap-1.5">
-            <ListChecks className="w-4 h-4 text-[var(--success)]" /> How to prevent it
+
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 space-y-2.5">
+          <h3 className="text-sm font-semibold flex items-center gap-2 text-[var(--fg)]">
+            <ListChecks className="w-4 h-4 text-[var(--success)]" /> How to Prevent It
           </h3>
-          <ul className="space-y-1.5 text-sm">
+          <ul className="space-y-2 text-xs sm:text-[13.5px] text-[var(--fg-secondary)] leading-relaxed">
             {risk.prevent.map((t) => (
               <li key={t} className="flex gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
                 <span>{t}</span>
               </li>
             ))}
@@ -300,27 +439,39 @@ function RiskSection({ risk, edition, learned, onToggle }: { risk: OwaspRisk; ed
         </div>
       </div>
 
-      {/* Practice + interview */}
-      <div className="grid sm:grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[var(--border)] p-3.5 space-y-2">
-          <h3 className="text-sm font-semibold flex items-center gap-1.5">
-            <FlaskConical className="w-4 h-4 text-[var(--accent)]" /> Practise
+      {/* Practice + Interview */}
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 space-y-2.5">
+          <h3 className="text-sm font-semibold flex items-center gap-2 text-[var(--fg)]">
+            <FlaskConical className="w-4 h-4 text-[var(--accent)]" /> Hands-On Practice
           </h3>
-          {risk.practice.map((p) => (
-            <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm text-[var(--accent)] hover:underline">
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" /> {p.label}
-            </a>
-          ))}
+          <div className="space-y-2">
+            {risk.practice.map((p) => (
+              <a
+                key={p.url}
+                href={p.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" /> {p.label}
+              </a>
+            ))}
+          </div>
         </div>
-        <details className="rounded-xl border border-[var(--border)] p-3.5 group">
-          <summary className="text-sm font-semibold flex items-center gap-1.5 cursor-pointer list-none">
-            <MessageSquareCode className="w-4 h-4 text-[var(--accent)]" /> Interview question
-            <span className="ml-auto text-xs font-normal text-[var(--fg-muted)] group-open:hidden">Tap to reveal answer</span>
+
+        <details className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 group">
+          <summary className="text-sm font-semibold flex items-center gap-2 cursor-pointer list-none text-[var(--fg)]">
+            <MessageSquareCode className="w-4 h-4 text-[var(--accent)]" /> Interview Question
+            <span className="ml-auto text-xs font-medium text-[var(--accent)] group-open:hidden">
+              Reveal answer
+            </span>
           </summary>
-          <p className="text-sm font-medium mt-2">{risk.interview.q}</p>
-          <p className="text-sm text-[var(--fg-muted)] mt-2 leading-relaxed">{risk.interview.a}</p>
+          <p className="text-sm font-semibold text-[var(--fg)] mt-3">{risk.interview.q}</p>
+          <p className="text-sm text-[var(--fg-secondary)] mt-2 leading-relaxed">
+            {risk.interview.a}
+          </p>
         </details>
-        <p className="sm:col-span-2 text-xs text-[var(--fg-muted)] -mt-1">Try answering out loud before you open the model answer.</p>
       </div>
     </section>
   );
@@ -334,21 +485,31 @@ function Quiz({ risks }: { risks: OwaspRisk[] }) {
   const r = risks[i];
 
   return (
-    <section id="quiz" className="scroll-mt-32 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold flex items-center gap-2">
-          <BookOpenCheck className="w-5 h-5 text-[var(--accent)]" /> Check yourself
+    <section id="quiz" className="scroll-mt-32 rounded-2xl card-surface p-5 sm:p-7 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg sm:text-xl font-semibold tracking-tight flex items-center gap-2">
+          <BookOpenCheck className="w-5 h-5 text-[var(--accent)]" /> Knowledge Check
         </h2>
-        <span className="text-xs text-[var(--fg-muted)] tabular-nums">
-          {finished ? "Done" : `Question ${i + 1}/${risks.length}`} · Score {score}
+        <span className="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--fg-secondary)] tabular-nums">
+          {finished ? "Completed" : `Question ${i + 1}/${risks.length}`} &middot; Score {score}
         </span>
       </div>
 
+      {/* Progress Bar */}
+      <div className="h-1.5 w-full rounded-full bg-[var(--surface-hover)] overflow-hidden">
+        <div
+          className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+          style={{ width: `${(Math.min(i, risks.length) / risks.length) * 100}%` }}
+        />
+      </div>
+
       {finished ? (
-        <div className="space-y-3">
-          <p className="text-sm">
-            You scored <strong>{score}/{risks.length}</strong>.{" "}
-            {score >= Math.ceil(risks.length * 0.8) ? "Great work. You know this list well." : "Review the risks you missed, then try again."}
+        <div className="space-y-4 py-2">
+          <p className="text-base text-[var(--fg)]">
+            You scored <strong className="font-mono text-[var(--accent)]">{score}/{risks.length}</strong>.{" "}
+            {score >= Math.ceil(risks.length * 0.8)
+              ? "Strong command of this risk list."
+              : "Review the categories you missed above, then try again."}
           </p>
           <button
             type="button"
@@ -357,18 +518,18 @@ function Quiz({ risks }: { risks: OwaspRisk[] }) {
               setScore(0);
               setPicked(null);
             }}
-            className="text-xs font-semibold px-3 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer"
+            className="text-sm font-semibold px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
           >
-            Try again
+            Retake Quiz
           </button>
         </div>
       ) : (
-        <div className="space-y-3">
-          <p className="text-xs font-mono text-[var(--accent)]">
-            {r.code} · {r.name}
-          </p>
-          <p className="text-sm font-medium">{r.quiz.q}</p>
-          <div className="grid gap-2">
+        <div className="space-y-4">
+          <div className="text-xs font-mono font-semibold text-[var(--accent)]">
+            {r.code} &middot; {r.name}
+          </div>
+          <p className="text-base font-semibold text-[var(--fg)] leading-snug">{r.quiz.q}</p>
+          <div className="grid gap-2.5">
             {r.quiz.options.map((o, idx) => {
               const isAnswer = idx === r.quiz.answer;
               const show = picked !== null;
@@ -381,12 +542,12 @@ function Quiz({ risks }: { risks: OwaspRisk[] }) {
                     setPicked(idx);
                     if (isAnswer) setScore((s) => s + 1);
                   }}
-                  className={`text-left text-sm px-3 py-2.5 rounded-lg border cursor-pointer disabled:cursor-default ${
+                  className={`text-left text-sm px-4 py-3 rounded-xl border transition-all cursor-pointer disabled:cursor-default ${
                     show && isAnswer
-                      ? "border-[var(--success)] bg-[var(--success-soft)]"
+                      ? "border-[var(--success)] bg-[var(--success-soft)] text-[var(--fg)] font-medium"
                       : show && idx === picked
-                        ? "border-[var(--danger)] bg-[var(--danger-soft)]"
-                        : "border-[var(--border)] bg-[var(--surface-subtle)]"
+                        ? "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--fg)]"
+                        : "border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   {o}
@@ -395,9 +556,13 @@ function Quiz({ risks }: { risks: OwaspRisk[] }) {
             })}
           </div>
           {picked !== null && (
-            <div className="space-y-3">
-              <p className="text-sm leading-relaxed">
-                <strong className={picked === r.quiz.answer ? "text-[var(--success)]" : "text-[var(--danger)]"}>
+            <div className="p-4 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-3 owasp-step-in">
+              <p className="text-sm leading-relaxed text-[var(--fg-secondary)]">
+                <strong
+                  className={
+                    picked === r.quiz.answer ? "text-[var(--success)]" : "text-[var(--danger)]"
+                  }
+                >
                   {picked === r.quiz.answer ? "Correct. " : "Not quite. "}
                 </strong>
                 {r.quiz.why}
@@ -408,15 +573,16 @@ function Quiz({ risks }: { risks: OwaspRisk[] }) {
                   setI((n) => n + 1);
                   setPicked(null);
                 }}
-                className="text-xs font-semibold px-3 py-2 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] cursor-pointer"
+                className="text-xs font-semibold px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
               >
-                {i === risks.length - 1 ? "See score" : "Next question"}
+                {i === risks.length - 1 ? "View Final Score" : "Next Question →"}
               </button>
             </div>
           )}
         </div>
       )}
-      <div className="flex items-center gap-1.5 text-xs text-[var(--fg-muted)]">
+
+      <div className="flex items-center gap-1.5 text-xs text-[var(--fg-muted)] pt-2 border-t border-[var(--border)]">
         <Shield className="w-3.5 h-3.5" /> Only test apps you own or have written permission to test.
       </div>
     </section>
