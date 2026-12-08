@@ -1,23 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  AlertTriangle,
+  ArrowRight,
+  Bot,
   ChevronLeft,
   ChevronRight,
+  Cloud,
+  Database,
+  FileText,
+  Globe,
+  HardDrive,
+  Package,
   Pause,
   Play,
   RotateCcw,
+  ScrollText,
+  Server,
   ShieldAlert,
-  ShieldCheck
+  ShieldCheck,
+  Skull,
+  User,
+  UserX,
+  Webhook,
+  Wrench
 } from "lucide-react";
-import type { Actor, FlowStep } from "@/data/owasp";
+import type { Actor, ActorId, FlowStep } from "@/data/owasp";
 
-const COL_W = 128;
-const PAD_X = 20;
-const HEAD_H = 44;
-const TOP = 70;
-const ROW_H = 56;
-const STEP_MS = 2200;
+const STEP_MS = 2400;
 
 interface Props {
   actors: Actor[];
@@ -29,24 +40,98 @@ interface Props {
 
 type Mode = "attack" | "fixed";
 
-function toneColor(step: FlowStep | undefined, mode: Mode) {
-  if (step?.tone === "bad") return "var(--danger)";
-  if (step?.tone === "good") return "var(--success)";
-  return mode === "attack" ? "var(--warning)" : "var(--accent)";
+function getActorMeta(id: ActorId) {
+  switch (id) {
+    case "attacker":
+      return { icon: Skull, role: "THREAT ACTOR", accent: "#fb7185", bg: "rgba(244,63,94,0.14)", border: "rgba(251,113,133,0.45)" };
+    case "victim":
+      return { icon: UserX, role: "TARGET USER", accent: "#fbbf24", bg: "rgba(251,191,36,0.12)", border: "rgba(251,191,36,0.38)" };
+    case "user":
+      return { icon: User, role: "CLIENT USER", accent: "#60a5fa", bg: "rgba(59,130,246,0.12)", border: "rgba(96,165,250,0.38)" };
+    case "browser":
+      return { icon: Globe, role: "BROWSER", accent: "#38bdf8", bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.38)" };
+    case "server":
+      return { icon: Server, role: "APP SERVER", accent: "#818cf8", bg: "rgba(129,140,248,0.13)", border: "rgba(129,140,248,0.4)" };
+    case "api":
+      return { icon: Webhook, role: "API GATEWAY", accent: "#60a5fa", bg: "rgba(59,130,246,0.13)", border: "rgba(96,165,250,0.4)" };
+    case "db":
+      return { icon: Database, role: "DATABASE", accent: "#34d399", bg: "rgba(52,211,153,0.12)", border: "rgba(52,211,153,0.38)" };
+    case "vectordb":
+      return { icon: HardDrive, role: "VECTOR STORE", accent: "#2dd4bf", bg: "rgba(45,212,191,0.12)", border: "rgba(45,212,191,0.38)" };
+    case "llm":
+      return { icon: Bot, role: "AI MODEL", accent: "#c084fc", bg: "rgba(192,132,252,0.14)", border: "rgba(192,132,252,0.42)" };
+    case "tool":
+      return { icon: Wrench, role: "TOOL / PROXY", accent: "#fb923c", bg: "rgba(251,146,60,0.13)", border: "rgba(251,146,60,0.4)" };
+    case "cloud":
+      return { icon: Cloud, role: "CLOUD BUCKET", accent: "#38bdf8", bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.38)" };
+    case "npm":
+      return { icon: Package, role: "DEPENDENCY", accent: "#f472b6", bg: "rgba(244,114,182,0.12)", border: "rgba(244,114,182,0.38)" };
+    case "logs":
+      return { icon: ScrollText, role: "TELEMETRY", accent: "#a3e635", bg: "rgba(163,230,53,0.12)", border: "rgba(163,230,53,0.38)" };
+    case "thirdparty":
+      return { icon: Globe, role: "EXTERNAL API", accent: "#94a3b8", bg: "rgba(148,163,184,0.12)", border: "rgba(148,163,184,0.38)" };
+    case "internal":
+      return { icon: Server, role: "INTERNAL NET", accent: "#facc15", bg: "rgba(250,204,21,0.12)", border: "rgba(250,204,21,0.38)" };
+    case "doc":
+      return { icon: FileText, role: "UNTRUSTED DOC", accent: "#fbbf24", bg: "rgba(251,191,36,0.12)", border: "rgba(251,191,36,0.38)" };
+    default:
+      return { icon: Server, role: "NODE", accent: "#60a5fa", bg: "rgba(59,130,246,0.12)", border: "rgba(96,165,250,0.38)" };
+  }
+}
+
+function getTonePalette(step: FlowStep | undefined, mode: Mode) {
+  if (step?.tone === "bad") {
+    return {
+      stroke: "#fb7185",
+      glow: "rgba(244,63,94,0.45)",
+      pillBg: "rgba(244,63,94,0.18)",
+      pillBorder: "rgba(251,113,133,0.5)",
+      pillText: "#fda4af",
+      badgeLabel: "EXPLOIT"
+    };
+  }
+  if (step?.tone === "good") {
+    return {
+      stroke: "#34d399",
+      glow: "rgba(16,185,129,0.45)",
+      pillBg: "rgba(16,185,129,0.18)",
+      pillBorder: "rgba(52,211,153,0.5)",
+      pillText: "#6ee7b7",
+      badgeLabel: "DEFENDED"
+    };
+  }
+  if (mode === "attack") {
+    return {
+      stroke: "#fbbf24",
+      glow: "rgba(245,158,11,0.35)",
+      pillBg: "rgba(245,158,11,0.16)",
+      pillBorder: "rgba(251,191,36,0.45)",
+      pillText: "#fde68a",
+      badgeLabel: "PROBE"
+    };
+  }
+  return {
+    stroke: "#60a5fa",
+    glow: "rgba(59,130,246,0.4)",
+    pillBg: "rgba(59,130,246,0.18)",
+    pillBorder: "rgba(96,165,250,0.5)",
+    pillText: "#93c5fd",
+    badgeLabel: "VERIFIED"
+  };
 }
 
 export function AttackDiagram({ actors, attackFlow, fixedFlow, title, labels }: Props) {
   const L = {
     first: "The attack",
     second: "With the fix",
-    firstHint: "Watch how the attack works, one step at a time.",
-    secondHint: "Now watch the same attempt against the fixed app.",
-    cta: "Now see how the fix stops it",
+    firstHint: "Press Play or click any step below to trace how the exploit moves across components.",
+    secondHint: "Switch through each step to see how the security control intercepts and neutralizes it.",
+    cta: "Watch how the fix blocks it",
     ...labels
   };
-  const labelSize = actors.length >= 4 ? 14 : 13;
+
   const [mode, setMode] = useState<Mode>("attack");
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(1); // Start at step 1 so diagram is immediately alive and informative
   const [playing, setPlaying] = useState(false);
 
   const flow = mode === "attack" ? attackFlow : fixedFlow;
@@ -56,43 +141,87 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title, labels }: 
 
   useEffect(() => {
     if (!isPlaying) return;
-    const t = setTimeout(
-      () => setStep((s) => Math.min(total, s + 1)),
-      step === 0 ? 300 : STEP_MS
-    );
+    const t = setTimeout(() => setStep((s) => Math.min(total, s + 1)), STEP_MS);
     return () => clearTimeout(t);
   }, [isPlaying, step, total]);
 
   const switchMode = (m: Mode) => {
     setMode(m);
-    setStep(0);
+    setStep(1);
     setPlaying(true);
   };
 
-  const width = actors.length * COL_W + PAD_X * 2;
-  const height = TOP + total * ROW_H + 20;
-  const xOf = (id: string) => {
-    const i = actors.findIndex((a) => a.id === id);
-    return PAD_X + i * COL_W + COL_W / 2;
-  };
-
   const current = step > 0 ? flow[step - 1] : undefined;
+  const palette = getTonePalette(current, mode);
+
+  const actorById = useMemo(() => {
+    const map = new Map<string, Actor>();
+    actors.forEach((a) => map.set(a.id, a));
+    return map;
+  }, [actors]);
+
+  // Compute node X centers in a normalized 1000-unit wide SVG coordinate space
+  const nodePositions = useMemo(() => {
+    const count = actors.length;
+    const margin = count <= 3 ? 160 : 115;
+    const span = 1000 - margin * 2;
+    return actors.map((a, idx) => ({
+      ...a,
+      x: count === 1 ? 500 : margin + (span * idx) / (count - 1),
+      y: 126
+    }));
+  }, [actors]);
+
+  const posOf = (id: string) =>
+    nodePositions.find((n) => n.id === id) ?? nodePositions[0];
+
+  const isSelfLoop = current ? current.from === current.to : false;
+  const fromPos = current ? posOf(current.from) : null;
+  const toPos = current ? posOf(current.to) : null;
+
+  // Build smooth curved Bezier arc for active step
+  const activeArc = useMemo(() => {
+    if (!current || !fromPos || !toPos) return null;
+    if (isSelfLoop) {
+      const x = fromPos.x;
+      const y = 76;
+      return {
+        path: `M ${x - 28} ${y} C ${x - 62} ${y - 60}, ${x + 62} ${y - 60}, ${x + 28} ${y}`,
+        labelX: x,
+        labelY: 22
+      };
+    }
+    const leftToRight = toPos.x >= fromPos.x;
+    const dx = Math.abs(toPos.x - fromPos.x);
+    const arcLift = Math.min(82, 34 + dx * 0.085);
+    const startY = leftToRight ? 76 : 176;
+    const ctrlY = leftToRight ? startY - arcLift : startY + arcLift;
+    const startX = fromPos.x + (leftToRight ? 18 : -18);
+    const endX = toPos.x + (leftToRight ? -18 : 18);
+    const midX = (startX + endX) / 2;
+    const labelY = leftToRight ? Math.max(20, ctrlY + 10) : Math.min(234, ctrlY - 6);
+    return {
+      path: `M ${startX} ${startY} Q ${midX} ${ctrlY} ${endX} ${startY}`,
+      labelX: midX,
+      labelY
+    };
+  }, [current, fromPos, toPos, isSelfLoop]);
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] overflow-hidden">
-      {/* Mode Switch Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)]">
+      {/* Top Control Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
         <div
           className="inline-flex rounded-xl border border-[var(--border)] p-1 bg-[var(--surface-subtle)]"
           role="tablist"
-          aria-label={`${title} diagram mode`}
+          aria-label={`${title} scenario mode`}
         >
           <button
             type="button"
             role="tab"
             aria-selected={mode === "attack"}
             onClick={() => switchMode("attack")}
-            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               mode === "attack"
                 ? "bg-[var(--danger)] text-white shadow-xs"
                 : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
@@ -105,7 +234,7 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title, labels }: 
             role="tab"
             aria-selected={mode === "fixed"}
             onClick={() => switchMode("fixed")}
-            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               mode === "fixed"
                 ? "bg-[var(--success)] text-white shadow-xs"
                 : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
@@ -114,217 +243,39 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title, labels }: 
             <ShieldCheck className="w-3.5 h-3.5" /> {L.second}
           </button>
         </div>
-        <span className="text-xs font-mono font-semibold text-[var(--fg-muted)] tabular-nums">
-          Step {step}/{total}
-        </span>
-      </div>
 
-      {/* Sequence Diagram Canvas */}
-      <div className="px-3 pt-4 pb-1">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto max-w-[640px] mx-auto block"
-          role="img"
-          aria-label={`${title}: ${mode === "attack" ? "attack" : "fixed"} sequence diagram`}
-        >
-          <defs>
-            {["danger", "success", "warning", "accent", "muted"].map((c) => (
-              <marker
-                key={c}
-                id={`arrow-${c}`}
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path
-                  d="M0,0 L10,5 L0,10 z"
-                  fill={c === "muted" ? "var(--border-strong)" : `var(--${c})`}
-                />
-              </marker>
-            ))}
-          </defs>
-
-          {/* Actors and Lifelines */}
-          {actors.map((a) => {
-            const x = xOf(a.id);
-            const evil = a.id === "attacker";
-            return (
-              <g key={a.id}>
-                <line
-                  x1={x}
-                  y1={HEAD_H + 8}
-                  x2={x}
-                  y2={height - 6}
-                  stroke="var(--border-strong)"
-                  strokeDasharray="4 5"
-                />
-                <rect
-                  x={x - 58}
-                  y={8}
-                  width={116}
-                  height={HEAD_H - 8}
-                  rx={10}
-                  fill={evil ? "var(--danger-soft)" : "var(--surface)"}
-                  stroke={evil ? "var(--danger)" : "var(--border-strong)"}
-                  strokeWidth="1.25"
-                />
-                <text
-                  x={x}
-                  y={8 + (HEAD_H - 8) / 2 + 5}
-                  textAnchor="middle"
-                  fontSize={labelSize}
-                  fontWeight="600"
-                  fill={evil ? "var(--danger)" : "var(--fg)"}
-                >
-                  {a.label}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Messages */}
-          {flow.slice(0, step).map((s, i) => {
-            const y = TOP + i * ROW_H + 18;
-            const x1 = xOf(s.from);
-            const x2 = xOf(s.to);
-            const isCurrent = i === step - 1;
-            const color = isCurrent ? toneColor(s, mode) : "var(--border-strong)";
-            const markerName = isCurrent
-              ? s.tone === "bad"
-                ? "danger"
-                : s.tone === "good"
-                  ? "success"
-                  : mode === "attack"
-                    ? "warning"
-                    : "accent"
-              : "muted";
-            const self = s.from === s.to;
-            const path = self
-              ? `M ${x1} ${y - 10} h 38 v 22 h -36`
-              : `M ${x1} ${y} L ${x2 + (x2 > x1 ? -6 : 6)} ${y}`;
-            const len = self ? 100 : Math.abs(x2 - x1);
-            const badgeX = self ? x1 + 52 : (x1 + x2) / 2;
-            const badgeY = self ? y + 1 : y - 14;
-            return (
-              <g key={`${mode}-${i}`} className="owasp-step-in">
-                <path
-                  d={path}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={isCurrent ? 2.75 : 1.75}
-                  markerEnd={`url(#arrow-${markerName})`}
-                  style={
-                    isCurrent
-                      ? ({
-                          strokeDasharray: len + 20,
-                          strokeDashoffset: len + 20,
-                          animation: "owasp-draw 0.65s ease-out forwards"
-                        } as React.CSSProperties)
-                      : undefined
-                  }
-                />
-                {isCurrent && !self && (
-                  <circle r="5.5" fill={color} className="owasp-packet">
-                    <animate attributeName="cx" from={x1} to={x2} dur="0.85s" fill="freeze" />
-                    <animate attributeName="cy" from={y} to={y} dur="0.85s" fill="freeze" />
-                  </circle>
-                )}
-                <circle
-                  cx={badgeX}
-                  cy={badgeY}
-                  r="11"
-                  fill={isCurrent ? color : "var(--surface)"}
-                  stroke={color}
-                  strokeWidth="1.5"
-                />
-                <text
-                  x={badgeX}
-                  y={badgeY + 4.5}
-                  textAnchor="middle"
-                  fontSize="11.5"
-                  fontWeight="700"
-                  fill={isCurrent ? "#fff" : "var(--fg-muted)"}
-                >
-                  {i + 1}
-                </text>
-              </g>
-            );
-          })}
-
-          {step === 0 && (
-            <text
-              x={width / 2}
-              y={TOP + 30}
-              textAnchor="middle"
-              fontSize="13.5"
-              fill="var(--fg-muted)"
-            >
-              Press Play or Next to step through
-            </text>
-          )}
-        </svg>
-      </div>
-
-      {/* Caption & Playback Controls */}
-      <div className="px-4 pb-4 space-y-3.5">
-        <div
-          aria-live="polite"
-          className="min-h-[60px] rounded-xl border px-4 py-3 text-sm leading-relaxed transition-colors"
-          style={{
-            borderColor: current ? toneColor(current, mode) : "var(--border)",
-            background:
-              current?.tone === "bad"
-                ? "var(--danger-soft)"
-                : current?.tone === "good"
-                  ? "var(--success-soft)"
-                  : "var(--surface)"
-          }}
-        >
-          {current ? (
-            <>
-              <span className="font-mono font-bold text-xs uppercase mr-2 opacity-80">
-                Step {step}:
-              </span>
-              {current.text}
-            </>
-          ) : (
-            <span className="text-[var(--fg-muted)]">
-              {mode === "attack" ? L.firstHint : L.secondHint}
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        {/* Transport Controls */}
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
               setPlaying(false);
-              setStep((s) => Math.max(0, s - 1));
+              setStep((s) => Math.max(1, s - 1));
             }}
-            disabled={step === 0}
-            className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] disabled:opacity-40 hover:bg-[var(--surface-hover)] cursor-pointer"
+            disabled={step <= 1}
+            aria-label="Previous step"
+            className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg)] disabled:opacity-35 hover:border-[var(--border-strong)] cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4" /> Back
+            <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             type="button"
             onClick={() => {
               if (done) {
-                setStep(0);
+                setStep(1);
                 setPlaying(true);
-              } else setPlaying(!isPlaying);
+              } else {
+                setPlaying(!isPlaying);
+              }
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
           >
             {done ? (
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
             ) : isPlaying ? (
-              <Pause className="w-4 h-4" />
+              <Pause className="w-3.5 h-3.5" />
             ) : (
-              <Play className="w-4 h-4" />
+              <Play className="w-3.5 h-3.5" />
             )}
             {done ? "Replay" : isPlaying ? "Pause" : "Play"}
           </button>
@@ -335,47 +286,423 @@ export function AttackDiagram({ actors, attackFlow, fixedFlow, title, labels }: 
               setStep((s) => Math.min(total, s + 1));
             }}
             disabled={done}
-            className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] disabled:opacity-40 hover:bg-[var(--surface-hover)] cursor-pointer"
+            aria-label="Next step"
+            className="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg)] disabled:opacity-35 hover:border-[var(--border-strong)] cursor-pointer"
           >
-            Next <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" />
           </button>
+          <span className="ml-1.5 text-xs font-mono font-semibold text-[var(--fg-muted)] tabular-nums">
+            {step}/{total}
+          </span>
         </div>
+      </div>
 
-        {done && mode === "attack" && (
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => switchMode("fixed")}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl border border-[var(--success-border)] text-[var(--success)] bg-[var(--success-soft)] hover:bg-[var(--success)] hover:text-white transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="w-4 h-4" /> {L.cta}
-            </button>
+      {/* Architectural Telemetry Stage (Rich Dark Blueprint Canvas) */}
+      <div
+        className="relative px-4 sm:px-6 py-5 overflow-x-auto"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,0.12), transparent 70%), #090d16"
+        }}
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none opacity-35"
+          style={{
+            backgroundImage: "radial-gradient(rgba(148,163,184,0.28) 1px, transparent 1px)",
+            backgroundSize: "18px 18px"
+          }}
+        />
+
+        {/* SVG + Node Overlay Stage */}
+        <div className="relative min-w-[540px] max-w-[820px] mx-auto">
+          <svg
+            viewBox="0 0 1000 252"
+            className="w-full h-auto block"
+            role="img"
+            aria-label={`${title}: ${mode === "attack" ? "attack" : "fixed"} architecture flow`}
+          >
+            <defs>
+              <filter id={`glow-${title.replace(/\W+/g, "")}`} x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <marker
+                id={`arc-arrow-${mode}-${step}`}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6.5"
+                markerHeight="6.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M0,1 L9,5 L0,9 z" fill={palette.stroke} />
+              </marker>
+            </defs>
+
+            {/* Subtle horizontal backbone bus connecting nodes */}
+            {nodePositions.length > 1 && (
+              <line
+                x1={nodePositions[0].x}
+                y1={126}
+                x2={nodePositions[nodePositions.length - 1].x}
+                y2={126}
+                stroke="rgba(148,163,184,0.16)"
+                strokeWidth="2"
+                strokeDasharray="4 6"
+              />
+            )}
+
+            {/* Historical faded arcs for earlier steps */}
+            {flow.slice(0, Math.max(0, step - 1)).map((s, idx) => {
+              const a = posOf(s.from);
+              const b = posOf(s.to);
+              if (s.from === s.to) {
+                const x = a.x;
+                return (
+                  <path
+                    key={`hist-${idx}`}
+                    d={`M ${x - 24} 76 C ${x - 52} 26, ${x + 52} 26, ${x + 24} 76`}
+                    fill="none"
+                    stroke="rgba(148,163,184,0.22)"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
+                );
+              }
+              const ltr = b.x >= a.x;
+              const dx = Math.abs(b.x - a.x);
+              const lift = Math.min(76, 30 + dx * 0.08);
+              const sy = ltr ? 76 : 176;
+              const cy = ltr ? sy - lift : sy + lift;
+              const sx = a.x + (ltr ? 16 : -16);
+              const ex = b.x + (ltr ? -16 : 16);
+              return (
+                <path
+                  key={`hist-${idx}`}
+                  d={`M ${sx} ${sy} Q ${(sx + ex) / 2} ${cy} ${ex} ${sy}`}
+                  fill="none"
+                  stroke="rgba(148,163,184,0.22)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                />
+              );
+            })}
+
+            {/* Active Signal Arc + Animated Energy Packet */}
+            {activeArc && (
+              <g key={`active-${mode}-${step}`}>
+                {/* Soft under-glow */}
+                <path
+                  d={activeArc.path}
+                  fill="none"
+                  stroke={palette.glow}
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  opacity="0.45"
+                />
+                {/* Crisp animated signal path */}
+                <path
+                  id={`sig-path-${mode}-${step}`}
+                  d={activeArc.path}
+                  fill="none"
+                  stroke={palette.stroke}
+                  strokeWidth="2.75"
+                  strokeLinecap="round"
+                  markerEnd={`url(#arc-arrow-${mode}-${step})`}
+                  style={
+                    {
+                      strokeDasharray: 1200,
+                      strokeDashoffset: 1200,
+                      animation: "owasp-draw 0.7s cubic-bezier(0.22,1,0.36,1) forwards"
+                    } as React.CSSProperties
+                  }
+                />
+                {/* Traveling glowing packet along exact Bezier path */}
+                <circle r="5.5" fill="#ffffff" stroke={palette.stroke} strokeWidth="2.5" className="owasp-packet">
+                  <animateMotion dur="1.15s" repeatCount="indefinite" path={activeArc.path} />
+                </circle>
+
+                {/* Inline Signal Pill on Arc */}
+                <g transform={`translate(${activeArc.labelX}, ${activeArc.labelY})`}>
+                  <rect
+                    x="-54"
+                    y="-12"
+                    width="108"
+                    height="24"
+                    rx="12"
+                    fill="#0d1322"
+                    stroke={palette.pillBorder}
+                    strokeWidth="1.25"
+                  />
+                  <text
+                    x="0"
+                    y="4"
+                    textAnchor="middle"
+                    fontSize="10"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    fill={palette.pillText}
+                    fontFamily="var(--font-mono)"
+                  >
+                    #{step} · {palette.badgeLabel}
+                  </text>
+                </g>
+              </g>
+            )}
+
+            {/* Component Nodes */}
+            {nodePositions.map((node) => {
+              const meta = getActorMeta(node.id);
+              const isSource = current?.from === node.id;
+              const isTarget = current?.to === node.id;
+              const isActive = isSource || isTarget;
+              const isDangerHit = isTarget && current?.tone === "bad";
+              const isGoodHit = isTarget && current?.tone === "good";
+              const ringColor = isDangerHit
+                ? "#fb7185"
+                : isGoodHit
+                  ? "#34d399"
+                  : isActive
+                    ? palette.stroke
+                    : meta.border;
+
+              return (
+                <g key={node.id} transform={`translate(${node.x}, ${node.y})`}>
+                  {/* Active Halo */}
+                  {isActive && (
+                    <rect
+                      x="-82"
+                      y="-46"
+                      width="164"
+                      height="92"
+                      rx="18"
+                      fill="none"
+                      stroke={ringColor}
+                      strokeWidth="2"
+                      opacity="0.5"
+                      className="tm-pulse"
+                    />
+                  )}
+
+                  {/* Node Surface Card */}
+                  <rect
+                    x="-76"
+                    y="-40"
+                    width="152"
+                    height="80"
+                    rx="14"
+                    fill={isActive ? "#131b2e" : "#0e1422"}
+                    stroke={isActive ? ringColor : "rgba(148,163,184,0.22)"}
+                    strokeWidth={isActive ? "2" : "1.25"}
+                  />
+
+                  {/* Top Accent Indicator Bar */}
+                  <rect
+                    x="-28"
+                    y="-40"
+                    width="56"
+                    height="3"
+                    rx="1.5"
+                    fill={isActive ? ringColor : meta.accent}
+                    opacity={isActive ? "1" : "0.55"}
+                  />
+
+                  {/* Role Eyebrow */}
+                  <text
+                    x="0"
+                    y="-16"
+                    textAnchor="middle"
+                    fontSize="9"
+                    fontWeight="700"
+                    letterSpacing="0.09em"
+                    fill={isActive ? ringColor : "rgba(148,163,184,0.72)"}
+                    fontFamily="var(--font-mono)"
+                  >
+                    {meta.role}
+                  </text>
+
+                  {/* Node Label */}
+                  <text
+                    x="0"
+                    y="9"
+                    textAnchor="middle"
+                    fontSize="14"
+                    fontWeight="600"
+                    fill="#f8fafc"
+                  >
+                    {node.label}
+                  </text>
+
+                  {/* Live State Tag */}
+                  <text
+                    x="0"
+                    y="28"
+                    textAnchor="middle"
+                    fontSize="9.5"
+                    fontWeight="600"
+                    fontFamily="var(--font-mono)"
+                    fill={
+                      isDangerHit
+                        ? "#fda4af"
+                        : isGoodHit
+                          ? "#6ee7b7"
+                          : isSource && isTarget
+                            ? "#93c5fd"
+                            : isSource
+                              ? "#cbd5e1"
+                              : isTarget
+                                ? "#f8fafc"
+                                : "rgba(148,163,184,0.45)"
+                    }
+                  >
+                    {isDangerHit
+                      ? "COMPROMISED"
+                      : isGoodHit
+                        ? "MITIGATED"
+                        : isSource && isTarget
+                          ? "INTERNAL CHECK"
+                          : isSource
+                            ? "SENDING →"
+                            : isTarget
+                              ? "← RECEIVING"
+                              : "IDLE"}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Compact Component Legend Pills */}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            {actors.map((a) => {
+              const meta = getActorMeta(a.id);
+              const Icon = meta.icon;
+              const isActive = current?.from === a.id || current?.to === a.id;
+              return (
+                <span
+                  key={a.id}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all"
+                  style={{
+                    backgroundColor: isActive ? meta.bg : "rgba(15,23,42,0.55)",
+                    borderColor: isActive ? meta.border : "rgba(148,163,184,0.16)",
+                    color: isActive ? "#f8fafc" : "#94a3b8"
+                  }}
+                >
+                  <Icon className="w-3 h-3" style={{ color: meta.accent }} />
+                  {a.label}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Synchronized Step Spotlight + Interactive Trace Rail */}
+      <div className="p-4 sm:p-5 bg-[var(--surface)] space-y-4">
+        {/* Active Step Spotlight Banner */}
+        {current && (
+          <div
+            aria-live="polite"
+            className="rounded-xl border p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 transition-colors"
+            style={{
+              borderColor:
+                current.tone === "bad"
+                  ? "var(--danger-border)"
+                  : current.tone === "good"
+                    ? "var(--success-border)"
+                    : "var(--accent-border)",
+              backgroundColor:
+                current.tone === "bad"
+                  ? "var(--danger-soft)"
+                  : current.tone === "good"
+                    ? "var(--success-soft)"
+                    : "var(--accent-soft)"
+            }}
+          >
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-semibold">
+                <span className="px-2 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)]">
+                  Step {step}/{total}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[var(--fg-secondary)]">
+                  {actorById.get(current.from)?.label}
+                  <ArrowRight className="w-3 h-3" />
+                  {actorById.get(current.to)?.label}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-[var(--fg)] leading-relaxed">{current.text}</p>
+            </div>
+
+            {done && mode === "attack" && (
+              <button
+                type="button"
+                onClick={() => switchMode("fixed")}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[var(--success)] text-white hover:opacity-95 shrink-0 cursor-pointer self-start"
+              >
+                <ShieldCheck className="w-4 h-4" /> {L.cta}
+              </button>
+            )}
           </div>
         )}
 
-        {/* Clickable Steps List */}
-        <ol className="space-y-1 pt-1">
-          {flow.map((s, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => {
-                  setPlaying(false);
-                  setStep(i + 1);
-                }}
-                className={`w-full text-left text-xs leading-relaxed px-3 py-2 rounded-lg flex gap-2.5 transition-colors cursor-pointer ${
-                  i === step - 1
-                    ? "bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--fg)] font-medium shadow-[var(--shadow-xs)]"
-                    : i < step
-                      ? "text-[var(--fg-secondary)] hover:bg-[var(--surface)]/60"
-                      : "text-[var(--fg-muted)] opacity-65 hover:opacity-100"
-                }`}
-              >
-                <span className="font-mono font-semibold tabular-nums shrink-0">{i + 1}.</span>
-                <span>{s.text}</span>
-              </button>
-            </li>
-          ))}
+        {/* Clickable Trace Steps Grid */}
+        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {flow.map((s, idx) => {
+            const active = idx === step - 1;
+            const visited = idx < step - 1;
+            const fromLabel = actorById.get(s.from)?.label ?? s.from;
+            const toLabel = actorById.get(s.to)?.label ?? s.to;
+            return (
+              <li key={idx}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPlaying(false);
+                    setStep(idx + 1);
+                  }}
+                  className={`w-full h-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 ${
+                    active
+                      ? "bg-[var(--surface-subtle)] border-[var(--accent)] shadow-[var(--shadow-xs)]"
+                      : visited
+                        ? "bg-[var(--surface)] border-[var(--border)] hover:border-[var(--border-strong)]"
+                        : "bg-[var(--surface)] border-[var(--border)] opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <span
+                    className={`w-5.5 h-5.5 rounded-lg font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+                      s.tone === "bad"
+                        ? "bg-[var(--danger-soft)] text-[var(--danger)]"
+                        : s.tone === "good"
+                          ? "bg-[var(--success-soft)] text-[var(--success)]"
+                          : active
+                            ? "bg-[var(--accent)] text-white"
+                            : "bg-[var(--surface-subtle)] text-[var(--fg-muted)]"
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-1 text-[10.5px] font-mono text-[var(--fg-muted)]">
+                      <span className="truncate">{fromLabel}</span>
+                      <ArrowRight className="w-2.5 h-2.5 shrink-0" />
+                      <span className="truncate">{toLabel}</span>
+                      {s.tone === "bad" && (
+                        <AlertTriangle className="w-3 h-3 text-[var(--danger)] ml-auto shrink-0" />
+                      )}
+                      {s.tone === "good" && (
+                        <ShieldCheck className="w-3 h-3 text-[var(--success)] ml-auto shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-xs text-[var(--fg)] leading-snug">{s.text}</p>
+                  </div>
+                </button>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </div>

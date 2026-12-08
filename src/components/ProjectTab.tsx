@@ -19,6 +19,448 @@ import type { useHubState } from "@/hooks/useHubState";
 
 type HubHook = ReturnType<typeof useHubState>;
 
+interface BlueprintNode {
+  id: string;
+  step: string;
+  shortTitle: string;
+  sub: string;
+  zone: string;
+  x: number;
+  y: number;
+  accent: string;
+}
+
+const BLUEPRINT_NODES: BlueprintNode[] = [
+  {
+    id: "client",
+    step: "01",
+    shortTitle: "Next.js Console",
+    sub: "OIDC · CSP · Kill Switch",
+    zone: "CLIENT",
+    x: 112,
+    y: 126,
+    accent: "#60a5fa"
+  },
+  {
+    id: "orchestrator",
+    step: "02",
+    shortTitle: "LLM / MCP Agent",
+    sub: "Untrusted Planner",
+    zone: "AI RUNTIME",
+    x: 344,
+    y: 126,
+    accent: "#c084fc"
+  },
+  {
+    id: "proxy",
+    step: "03",
+    shortTitle: "AgentGuard Proxy",
+    sub: "Policy · HITL · Redact",
+    zone: "FIREWALL CORE",
+    x: 590,
+    y: 126,
+    accent: "#38bdf8"
+  },
+  {
+    id: "aws",
+    step: "04",
+    shortTitle: "AWS Audit & IAM",
+    sub: "STS · DynamoDB · KMS",
+    zone: "CLOUD INFRA",
+    x: 842,
+    y: 126,
+    accent: "#34d399"
+  },
+  {
+    id: "ci",
+    step: "05",
+    shortTitle: "Red-Team CI/CD Gate",
+    sub: "Promptfoo · Semgrep · GitHub Actions",
+    zone: "CONTINUOUS VERIFICATION",
+    x: 477,
+    y: 266,
+    accent: "#fbbf24"
+  }
+];
+
+function AgentGuardBlueprint({
+  selectedId,
+  onSelect
+}: {
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-[var(--border)] overflow-hidden shadow-[var(--shadow-sm)]">
+      <div
+        className="relative p-4 sm:p-6 overflow-x-auto"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 60% at 60% 35%, rgba(56,189,248,0.14), transparent 70%), radial-gradient(ellipse 60% 60% at 25% 80%, rgba(192,132,252,0.1), transparent 70%), #090d16"
+        }}
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none opacity-35"
+          style={{
+            backgroundImage: "radial-gradient(rgba(148,163,184,0.28) 1px, transparent 1px)",
+            backgroundSize: "18px 18px"
+          }}
+        />
+
+        <svg
+          viewBox="0 0 960 330"
+          className="relative w-full h-auto min-w-[680px] block"
+          role="img"
+          aria-label="AgentGuard 5-layer security architecture blueprint"
+        >
+          <defs>
+            <marker
+              id="ag-arrow-blue"
+              viewBox="0 0 10 10"
+              refX="8.5"
+              refY="5"
+              markerWidth="6.5"
+              markerHeight="6.5"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,1 L9,5 L0,9 z" fill="#38bdf8" />
+            </marker>
+            <marker
+              id="ag-arrow-amber"
+              viewBox="0 0 10 10"
+              refX="8.5"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,1 L9,5 L0,9 z" fill="#fbbf24" />
+            </marker>
+            <marker
+              id="ag-arrow-purple"
+              viewBox="0 0 10 10"
+              refX="8.5"
+              refY="5"
+              markerWidth="6.5"
+              markerHeight="6.5"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,1 L9,5 L0,9 z" fill="#c084fc" />
+            </marker>
+          </defs>
+
+          {/* Untrusted Zone Frame (Layers 01–02) */}
+          <rect
+            x="22"
+            y="44"
+            width="414"
+            height="156"
+            rx="18"
+            fill="rgba(192,132,252,0.04)"
+            stroke="rgba(192,132,252,0.3)"
+            strokeDasharray="6 6"
+            strokeWidth="1.25"
+          />
+          <rect
+            x="38"
+            y="32"
+            width="176"
+            height="22"
+            rx="11"
+            fill="#171124"
+            stroke="rgba(192,132,252,0.45)"
+            strokeWidth="1"
+          />
+          <text
+            x="126"
+            y="46.5"
+            textAnchor="middle"
+            fontSize="9.5"
+            fontWeight="700"
+            letterSpacing="0.08em"
+            fontFamily="var(--font-mono)"
+            fill="#d8b4fe"
+          >
+            UNTRUSTED AI PERIMETER
+          </text>
+
+          {/* Deterministic Trust Boundary Frame (Layers 03–04) */}
+          <rect
+            x="484"
+            y="44"
+            width="454"
+            height="156"
+            rx="18"
+            fill="rgba(56,189,248,0.06)"
+            stroke="rgba(56,189,248,0.52)"
+            strokeDasharray="7 5"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="500"
+            y="32"
+            width="228"
+            height="22"
+            rx="11"
+            fill="#0b1b29"
+            stroke="rgba(56,189,248,0.55)"
+            strokeWidth="1"
+          />
+          <text
+            x="614"
+            y="46.5"
+            textAnchor="middle"
+            fontSize="9.5"
+            fontWeight="700"
+            letterSpacing="0.08em"
+            fontFamily="var(--font-mono)"
+            fill="#7dd3fc"
+          >
+            DETERMINISTIC TRUST BOUNDARY
+          </text>
+
+          {/* Primary Pipeline Flow Connectors */}
+          {/* 01 -> 02 */}
+          <g>
+            <path
+              d="M 196 126 L 254 126"
+              fill="none"
+              stroke="#c084fc"
+              strokeWidth="2.2"
+              markerEnd="url(#ag-arrow-purple)"
+            />
+            <circle r="3.5" fill="#fff" stroke="#c084fc" strokeWidth="1.8" className="owasp-packet">
+              <animateMotion dur="2s" repeatCount="indefinite" path="M 196 126 L 254 126" />
+            </circle>
+            <text
+              x="225"
+              y="112"
+              textAnchor="middle"
+              fontSize="9.5"
+              fontWeight="600"
+              fontFamily="var(--font-mono)"
+              fill="#cbd5e1"
+            >
+              JWT + Prompt
+            </text>
+          </g>
+
+          {/* 02 -> 03 (Trust boundary crossing!) */}
+          <g>
+            <path
+              d="M 428 126 L 498 126"
+              fill="none"
+              stroke="#38bdf8"
+              strokeWidth="2.6"
+              markerEnd="url(#ag-arrow-blue)"
+            />
+            <circle r="4" fill="#fff" stroke="#38bdf8" strokeWidth="2" className="owasp-packet">
+              <animateMotion dur="1.6s" repeatCount="indefinite" path="M 428 126 L 498 126" />
+            </circle>
+            <rect
+              x="432"
+              y="101"
+              width="62"
+              height="18"
+              rx="9"
+              fill="#0d1726"
+              stroke="rgba(56,189,248,0.5)"
+              strokeWidth="1"
+            />
+            <text
+              x="463"
+              y="113"
+              textAnchor="middle"
+              fontSize="9"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill="#7dd3fc"
+            >
+              TOOL CALL
+            </text>
+          </g>
+
+          {/* 03 -> 04 */}
+          <g>
+            <path
+              d="M 676 126 L 750 126"
+              fill="none"
+              stroke="#34d399"
+              strokeWidth="2.2"
+              markerEnd="url(#ag-arrow-blue)"
+            />
+            <circle r="3.5" fill="#fff" stroke="#34d399" strokeWidth="1.8" className="owasp-packet">
+              <animateMotion dur="1.9s" repeatCount="indefinite" path="M 676 126 L 750 126" />
+            </circle>
+            <text
+              x="713"
+              y="112"
+              textAnchor="middle"
+              fontSize="9.5"
+              fontWeight="600"
+              fontFamily="var(--font-mono)"
+              fill="#a7f3d0"
+            >
+              Audit + STS
+            </text>
+          </g>
+
+          {/* Continuous CI/CD Red-Team Verification Arcs from Layer 05 */}
+          <path
+            d="M 340 266 Q 210 266 130 176"
+            fill="none"
+            stroke="rgba(251,191,36,0.45)"
+            strokeWidth="1.5"
+            strokeDasharray="5 5"
+            markerEnd="url(#ag-arrow-amber)"
+          />
+          <path
+            d="M 420 226 L 368 176"
+            fill="none"
+            stroke="rgba(251,191,36,0.45)"
+            strokeWidth="1.5"
+            strokeDasharray="5 5"
+            markerEnd="url(#ag-arrow-amber)"
+          />
+          <path
+            d="M 534 226 L 574 176"
+            fill="none"
+            stroke="rgba(251,191,36,0.45)"
+            strokeWidth="1.5"
+            strokeDasharray="5 5"
+            markerEnd="url(#ag-arrow-amber)"
+          />
+          <path
+            d="M 614 266 Q 748 266 822 176"
+            fill="none"
+            stroke="rgba(251,191,36,0.45)"
+            strokeWidth="1.5"
+            strokeDasharray="5 5"
+            markerEnd="url(#ag-arrow-amber)"
+          />
+
+          {/* Interactive Architecture Nodes */}
+          {BLUEPRINT_NODES.map((node) => {
+            const active = selectedId === node.id;
+            const w = node.id === "ci" ? 276 : 164;
+            const h = 84;
+            return (
+              <g
+                key={node.id}
+                transform={`translate(${node.x}, ${node.y})`}
+                onClick={() => onSelect(node.id)}
+                className="cursor-pointer"
+              >
+                {active && (
+                  <rect
+                    x={-w / 2 - 7}
+                    y={-h / 2 - 7}
+                    width={w + 14}
+                    height={h + 14}
+                    rx="18"
+                    fill="none"
+                    stroke={node.accent}
+                    strokeWidth="2"
+                    opacity="0.6"
+                    className="tm-pulse"
+                  />
+                )}
+
+                <rect
+                  x={-w / 2}
+                  y={-h / 2}
+                  width={w}
+                  height={h}
+                  rx="14"
+                  fill={active ? "#131f33" : "#0e1524"}
+                  stroke={active ? node.accent : "rgba(148,163,184,0.24)"}
+                  strokeWidth={active ? "2" : "1.25"}
+                />
+
+                {/* Top accent bar */}
+                <rect
+                  x="-30"
+                  y={-h / 2}
+                  width="60"
+                  height="3"
+                  rx="1.5"
+                  fill={node.accent}
+                  opacity={active ? "1" : "0.6"}
+                />
+
+                {/* Layer badge + Zone */}
+                <text
+                  x="0"
+                  y="-17"
+                  textAnchor="middle"
+                  fontSize="9"
+                  fontWeight="700"
+                  letterSpacing="0.09em"
+                  fontFamily="var(--font-mono)"
+                  fill={node.accent}
+                >
+                  LAYER {node.step} · {node.zone}
+                </text>
+
+                {/* Title */}
+                <text
+                  x="0"
+                  y="7"
+                  textAnchor="middle"
+                  fontSize="14"
+                  fontWeight="600"
+                  fill="#f8fafc"
+                >
+                  {node.shortTitle}
+                </text>
+
+                {/* Substack */}
+                <text
+                  x="0"
+                  y="27"
+                  textAnchor="middle"
+                  fontSize="10.5"
+                  fontFamily="var(--font-mono)"
+                  fill="#94a3b8"
+                >
+                  {node.sub}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Interactive Layer Quick-Tab Strip */}
+      <div className="px-4 py-2.5 bg-[var(--surface-subtle)] border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-[var(--fg-muted)]">
+          Click any node on the blueprint above to inspect its deterministic controls:
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {ARCH_LAYERS.map((l) => {
+            const active = l.id === selectedId;
+            return (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => onSelect(l.id)}
+                className={`font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                    : "bg-[var(--surface)] text-[var(--fg-muted)] border-[var(--border)] hover:text-[var(--fg)]"
+                }`}
+              >
+                L{l.step}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ProjectTab({ hub }: { hub: HubHook }) {
   const { state, metrics, toggleProjectMilestone } = hub;
   const [selectedLayerId, setSelectedLayerId] = useState<string>("proxy");
@@ -55,8 +497,7 @@ export function ProjectTab({ hub }: { hub: HubHook }) {
             </h2>
             <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
               The flagship architecture proving Senior AI Security readiness across Python FastAPI,
-              Next.js/React, AWS IAM/DynamoDB, and automated Promptfoo + Semgrep CI gates. Select any
-              layer below to inspect its deterministic security spec.
+              Next.js/React, AWS IAM/DynamoDB, and automated Promptfoo + Semgrep CI gates.
             </p>
           </div>
 
@@ -65,98 +506,63 @@ export function ProjectTab({ hub }: { hub: HubHook }) {
               FastAPI · Next.js · AWS · Promptfoo
             </span>
             <span className="text-xs font-mono text-[var(--fg-muted)] tabular-nums">
-              Milestones: <strong className="text-[var(--fg)]">{metrics.doneProject}/{metrics.totalProject}</strong> ({metrics.projectPct}%)
+              Milestones:{" "}
+              <strong className="text-[var(--fg)]">
+                {metrics.doneProject}/{metrics.totalProject}
+              </strong>{" "}
+              ({metrics.projectPct}%)
             </span>
           </div>
         </div>
 
-        {/* Interactive Pipeline + Detail Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-5 border-t border-[var(--border)]">
-          {/* Layer Flow Rail */}
-          <div className="lg:col-span-5 space-y-0">
-            {ARCH_LAYERS.map((layer, idx) => {
-              const selected = layer.id === activeLayer.id;
-              return (
-                <div key={layer.id} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedLayerId(layer.id)}
-                    className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex items-center gap-3.5 ${
-                      selected
-                        ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-[inset_0_0_0_1px_var(--accent-border)]"
-                        : "border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)]"
-                    }`}
-                  >
-                    <span
-                      className={`w-8 h-8 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 ${
-                        selected
-                          ? "bg-[var(--accent)] text-white"
-                          : "bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-muted)]"
-                      }`}
-                    >
-                      {layer.step}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-semibold text-[var(--fg)] truncate">
-                        {layer.name}
-                      </div>
-                      <div className="text-xs text-[var(--fg-muted)] truncate mt-0.5">
-                        {layer.stack}
-                      </div>
-                    </div>
-                  </button>
-                  {idx < ARCH_LAYERS.length - 1 && (
-                    <div className="flex justify-center py-1" aria-hidden>
-                      <div className="w-px h-4 bg-[var(--border-strong)]" />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+        {/* Full-Width Interactive Blueprint Diagram */}
+        <AgentGuardBlueprint selectedId={activeLayer.id} onSelect={setSelectedLayerId} />
+
+        {/* Selected Layer Specification Inspector */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-5 owasp-step-in" key={activeLayer.id}>
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
+            <div>
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--accent)]">
+                Layer {activeLayer.step} Specification
+              </div>
+              <h3 className="text-lg font-semibold tracking-tight mt-0.5 text-[var(--fg)]">
+                {activeLayer.name}
+              </h3>
+            </div>
+            <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-secondary)]">
+              {activeLayer.stack}
+            </span>
           </div>
 
-          {/* Active Layer Spec Inspector */}
-          <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border)] flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
-                <div>
-                  <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--accent)]">
-                    Layer {activeLayer.step} Specification
-                  </div>
-                  <h3 className="text-lg font-semibold tracking-tight mt-0.5 text-[var(--fg)]">
-                    {activeLayer.name}
-                  </h3>
-                </div>
-                <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-secondary)]">
-                  {activeLayer.stack}
-                </span>
-              </div>
+          <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
+            {activeLayer.summary}
+          </p>
 
-              <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
-                {activeLayer.summary}
-              </p>
-
-              <div className="space-y-2.5">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--fg-muted)]">
-                  Deterministic Security Controls
-                </div>
-                <ul className="space-y-2">
-                  {activeLayer.controls.map((c, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-2.5 text-sm text-[var(--fg)] leading-relaxed"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
-                      <span>{c}</span>
-                    </li>
-                  ))}
-                </ul>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-8 space-y-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--fg-muted)]">
+                Deterministic Security Controls
               </div>
+              <ul className="space-y-2">
+                {activeLayer.controls.map((c, i) => (
+                  <li
+                    key={i}
+                    className="flex items-start gap-2.5 text-sm text-[var(--fg)] leading-relaxed"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--accent-border)] text-xs sm:text-sm">
-              <span className="font-semibold text-[var(--accent-strong)]">Shippable Deliverable: </span>
-              <span className="text-[var(--fg-secondary)]">{activeLayer.deliverable}</span>
+            <div className="lg:col-span-4 p-4 rounded-xl bg-[var(--surface)] border border-[var(--accent-border)] h-fit space-y-1.5">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--accent-strong)]">
+                Shippable Deliverable
+              </div>
+              <p className="text-xs sm:text-[13px] text-[var(--fg-secondary)] leading-relaxed">
+                {activeLayer.deliverable}
+              </p>
             </div>
           </div>
         </div>
@@ -186,7 +592,6 @@ export function ProjectTab({ hub }: { hub: HubHook }) {
             </button>
           </div>
 
-          {/* File Tabs */}
           <div
             className="flex items-center gap-1 px-3 pt-2 overflow-x-auto border-b"
             style={{ backgroundColor: "var(--code-header)", borderColor: "var(--code-border)" }}

@@ -4,17 +4,29 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpenCheck,
+  Bot,
   Check,
   CheckCircle2,
   Circle,
+  Cloud,
   Copy,
+  Cpu,
+  Database,
   ExternalLink,
   FlaskConical,
+  Globe,
+  KeyRound,
+  Layers,
   Lightbulb,
   ListChecks,
   MessageSquareCode,
+  Package,
+  ScrollText,
   Search,
-  Shield
+  Server,
+  Shield,
+  Webhook,
+  Wrench
 } from "lucide-react";
 import type { Hotspot, OwaspRisk } from "@/data/owasp";
 import { LearnShell, readJSON, writeJSON } from "@/components/learn/LearnShell";
@@ -166,46 +178,165 @@ function Intro({ config }: { config: CheatSheetConfig }) {
   );
 }
 
+function getHotspotIcon(id: string) {
+  switch (id) {
+    case "browser":
+    case "input":
+      return Globe;
+    case "server":
+    case "endpoints":
+      return Server;
+    case "db":
+    case "data":
+      return Database;
+    case "packages":
+    case "supply":
+      return Package;
+    case "cloud":
+    case "inventory":
+      return Cloud;
+    case "logs":
+      return ScrollText;
+    case "gateway":
+    case "context":
+      return KeyRound;
+    case "business":
+    case "training":
+      return Cpu;
+    case "outbound":
+      return Webhook;
+    case "tools":
+      return Wrench;
+    case "output":
+      return Bot;
+    default:
+      return Layers;
+  }
+}
+
 function AppMap({ config }: { config: CheatSheetConfig }) {
   return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight">{config.mapHeading}</h2>
-        <p className="text-sm text-[var(--fg-muted)] mt-0.5">
-          {config.mapIntro} Click any risk badge to jump directly to its walkthrough.
-        </p>
+    <section className="rounded-2xl border border-[var(--border)] overflow-hidden shadow-[var(--shadow-sm)]">
+      <div className="px-5 sm:px-6 py-4 bg-[var(--surface)] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+            Architecture Attack Surface Map
+          </div>
+          <h2 className="text-lg font-semibold tracking-tight">{config.mapHeading}</h2>
+          <p className="text-xs sm:text-sm text-[var(--fg-muted)] mt-0.5">
+            {config.mapIntro} Click any risk chip to jump directly to its interactive walkthrough.
+          </p>
+        </div>
+        <span className="text-xs font-mono text-[var(--fg-muted)] px-2.5 py-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)]">
+          {config.hotspots.length} surface zones &middot; {config.risks.length} risks
+        </span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        {config.hotspots.map((h) => {
-          const risks = config.risks.filter((r) => r.hotspot === h.id);
-          return (
-            <div
-              key={h.id}
-              className="rounded-2xl card-surface p-4 space-y-2.5 flex flex-col justify-between"
-            >
-              <div className="space-y-1">
-                <div className="font-semibold text-sm text-[var(--fg)]">{h.label}</div>
-                <div className="text-xs text-[var(--fg-muted)] leading-relaxed">{h.detail}</div>
-              </div>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {risks.length ? (
-                  risks.map((r) => (
-                    <a
-                      key={r.code}
-                      href={`#${r.slug}`}
-                      title={r.name}
-                      className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger-border)] hover:bg-[var(--danger)] hover:text-white transition-colors"
+
+      {/* Dark Blueprint Topology Grid */}
+      <div
+        className="relative p-5 sm:p-6"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(244,63,94,0.1), transparent 70%), radial-gradient(ellipse 70% 60% at 85% 100%, rgba(59,130,246,0.12), transparent 70%), #090d16"
+        }}
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none opacity-35"
+          style={{
+            backgroundImage: "radial-gradient(rgba(148,163,184,0.28) 1px, transparent 1px)",
+            backgroundSize: "18px 18px"
+          }}
+        />
+
+        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {config.hotspots.map((h, idx) => {
+            const risks = config.risks.filter((r) => r.hotspot === h.id);
+            const Icon = getHotspotIcon(h.id);
+            const heatColor =
+              risks.length >= 3
+                ? "#fb7185"
+                : risks.length >= 2
+                  ? "#fbbf24"
+                  : risks.length === 1
+                    ? "#60a5fa"
+                    : "#34d399";
+
+            return (
+              <div
+                key={h.id}
+                className="relative rounded-xl border p-4 flex flex-col justify-between gap-4 transition-colors"
+                style={{
+                  backgroundColor: "rgba(15, 22, 36, 0.88)",
+                  borderColor:
+                    risks.length >= 2 ? "rgba(251,113,133,0.34)" : "rgba(148,163,184,0.2)"
+                }}
+              >
+                {/* Top heat accent bar */}
+                <div
+                  className="absolute top-0 left-4 right-4 h-[2.5px] rounded-b-full"
+                  style={{ backgroundColor: heatColor, opacity: 0.75 }}
+                />
+
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className="w-8 h-8 rounded-lg flex items-center justify-center border shrink-0"
+                        style={{
+                          backgroundColor: "rgba(255,255,255,0.04)",
+                          borderColor: "rgba(148,163,184,0.2)",
+                          color: heatColor
+                        }}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                          ZONE 0{idx + 1}
+                        </div>
+                        <div className="text-sm font-semibold text-slate-100 leading-tight">
+                          {h.label}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className="text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded-full border shrink-0"
+                      style={{
+                        color: heatColor,
+                        borderColor: `${heatColor}55`,
+                        backgroundColor: `${heatColor}18`
+                      }}
                     >
-                      {r.code}
-                    </a>
-                  ))
-                ) : (
-                  <span className="text-xs text-[var(--fg-muted)]">{h.fallback}</span>
-                )}
+                      {risks.length} {risks.length === 1 ? "risk" : "risks"}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-slate-400 leading-relaxed">{h.detail}</p>
+                </div>
+
+                <div className="pt-2.5 border-t border-white/10 flex flex-wrap gap-1.5">
+                  {risks.length ? (
+                    risks.map((r) => (
+                      <a
+                        key={r.code}
+                        href={`#${r.slug}`}
+                        title={r.name}
+                        className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/35 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors"
+                      >
+                        <span>{r.code}</span>
+                        <ArrowRight className="w-2.5 h-2.5 opacity-75" />
+                      </a>
+                    ))
+                  ) : (
+                    <span className="text-[11px] text-slate-400 leading-snug">{h.fallback}</span>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </section>
   );

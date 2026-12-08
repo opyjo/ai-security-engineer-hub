@@ -102,60 +102,104 @@ export function OverviewTab({ hub, onNavigate }: OverviewTabProps) {
             </div>
           </div>
 
-          {/* Readiness Telemetry Gauge */}
-          <div className="flex items-center gap-5 p-5 rounded-2xl bg-[var(--surface)]/90 backdrop-blur-sm border border-[var(--border)] shadow-[var(--shadow-sm)] shrink-0">
-            <div className="relative w-26 h-26 flex items-center justify-center shrink-0">
-              <svg className="w-26 h-26 -rotate-90" viewBox="0 0 104 104">
-                <defs>
-                  <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="var(--accent)" />
-                    <stop offset="100%" stopColor="var(--indigo)" />
-                  </linearGradient>
-                </defs>
-                <circle
-                  cx="52"
-                  cy="52"
-                  r={radius}
-                  fill="none"
-                  stroke="var(--border-strong)"
-                  strokeOpacity="0.45"
-                  strokeWidth="8"
-                />
-                <circle
-                  cx="52"
-                  cy="52"
-                  r={radius}
-                  fill="none"
-                  stroke="url(#readinessGrad)"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeOffset}
-                  className="transition-all duration-700"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl font-semibold font-mono tabular-nums text-[var(--fg)]">
-                  {metrics.overallReadiness}%
+          {/* Multi-Pillar Readiness Telemetry Console */}
+          <div
+            className="p-5 rounded-2xl border border-slate-700/60 shadow-[var(--shadow-md)] shrink-0 w-full lg:w-[320px] space-y-4"
+            style={{
+              background:
+                "radial-gradient(circle at 80% 15%, rgba(56,189,248,0.16), transparent 60%), #0b101c"
+            }}
+          >
+            <div className="flex items-center gap-4">
+              <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
+                <svg className="w-24 h-24 -rotate-90" viewBox="0 0 104 104">
+                  <defs>
+                    <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#38bdf8" />
+                      <stop offset="100%" stopColor="#818cf8" />
+                    </linearGradient>
+                  </defs>
+                  {/* Subtle outer tick ring */}
+                  <circle
+                    cx="52"
+                    cy="52"
+                    r="49"
+                    fill="none"
+                    stroke="rgba(148,163,184,0.2)"
+                    strokeWidth="1"
+                    strokeDasharray="2 5"
+                  />
+                  {/* Main track */}
+                  <circle
+                    cx="52"
+                    cy="52"
+                    r={radius}
+                    fill="none"
+                    stroke="rgba(148,163,184,0.16)"
+                    strokeWidth="7"
+                  />
+                  {/* Active progress arc */}
+                  <circle
+                    cx="52"
+                    cy="52"
+                    r={radius}
+                    fill="none"
+                    stroke="url(#readinessGrad)"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeOffset}
+                    className="transition-all duration-700"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-xl font-bold font-mono tabular-nums text-white">
+                    {metrics.overallReadiness}%
+                  </span>
+                  <span className="text-[9.5px] uppercase tracking-widest text-slate-400 font-mono">
+                    INDEX
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 min-w-0">
+                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.09em] text-slate-400">
+                  Readiness Telemetry
+                </div>
+                <span
+                  className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${readinessTier.tone}`}
+                >
+                  {readinessTier.label}
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-[var(--fg-muted)] font-medium">
-                  Ready
-                </span>
+                <div className="text-xs text-slate-300 font-mono tabular-nums pt-0.5">
+                  {metrics.doneHours.toFixed(1).replace(/\.0$/, "")}h / {metrics.totalHours}h logged
+                </div>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--fg-muted)]">
-                Current Standing
-              </div>
-              <span
-                className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full border ${readinessTier.tone}`}
-              >
-                {readinessTier.label}
-              </span>
-              <div className="text-xs text-[var(--fg-muted)] font-mono tabular-nums pt-0.5">
-                {metrics.doneHours.toFixed(1).replace(/\.0$/, "")}h / {metrics.totalHours}h logged
-              </div>
+            {/* Weighted Signal Bars */}
+            <div className="pt-3 border-t border-white/10 grid grid-cols-5 gap-2">
+              {[
+                { label: "MAP", pct: metrics.taskPct, color: "#38bdf8" },
+                { label: "LAB", pct: metrics.labPct, color: "#34d399" },
+                { label: "APP", pct: metrics.projectPct, color: "#818cf8" },
+                { label: "CRS", pct: metrics.coursePct, color: "#fbbf24" },
+                { label: "SKL", pct: metrics.skillPct, color: "#f472b6" }
+              ].map((bar) => (
+                <div key={bar.label} className="space-y-1 text-center">
+                  <div className="h-10 rounded-md bg-white/5 border border-white/8 p-0.5 flex items-end overflow-hidden">
+                    <div
+                      className="w-full rounded-xs transition-all duration-500"
+                      style={{
+                        height: `${Math.max(12, bar.pct)}%`,
+                        backgroundColor: bar.color,
+                        opacity: bar.pct > 0 ? 0.92 : 0.25
+                      }}
+                    />
+                  </div>
+                  <div className="text-[9.5px] font-mono text-slate-400">{bar.label}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
